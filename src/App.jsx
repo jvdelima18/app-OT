@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { supabase } from './lib/supabase'
 import Auth from './components/Auth'
 import RidesTab from './components/RidesTab'
@@ -11,7 +11,8 @@ import {
   LogOut,
   Loader2,
   Crown,
-  Award
+  Award,
+  KeyRound
 } from 'lucide-react'
 
 export default function App() {
@@ -19,6 +20,11 @@ export default function App() {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('rides')
+
+  const [isRecoveringPassword, setIsRecoveringPassword] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [updatingPassword, setUpdatingPassword] = useState(false)
+  const [recoveryMessage, setRecoveryMessage] = useState({ type: '', text: '' })
 
   const fetchProfile = async (userId) => {
     const { data, error } = await supabase
@@ -45,7 +51,10 @@ export default function App() {
 
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsRecoveringPassword(true)
+      }
       setSession(session)
       if (session) {
         setLoading(true)
@@ -59,6 +68,25 @@ export default function App() {
     return () => subscription.unsubscribe()
   }, [])
 
+  const handleUpdatePassword = async (e) => {
+    e.preventDefault()
+    setUpdatingPassword(true)
+    setRecoveryMessage({ type: '', text: '' })
+
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    })
+
+    setUpdatingPassword(false)
+
+    if (error) {
+      setRecoveryMessage({ type: 'error', text: error.message })
+    } else {
+      setNewPassword('')
+      setIsRecoveringPassword(false)
+    }
+  }
+
   const handleLogout = async () => {
     await supabase.auth.signOut()
     setActiveTab('rides')
@@ -69,6 +97,56 @@ export default function App() {
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-300 gap-3">
         <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
         <p className="text-xs text-slate-400">Carregando OITICICA TEAM...</p>
+      </div>
+    )
+  }
+
+  if (isRecoveringPassword) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-4 py-8">
+        <div className="max-w-md w-full mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div className="flex flex-col items-center text-center mb-6">
+            <div className="w-14 h-14 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mb-3">
+              <KeyRound className="w-7 h-7 text-amber-400" />
+            </div>
+            <h1 className="text-xl font-bold text-white">Definir Nova Senha</h1>
+            <p className="text-xs text-slate-400 mt-1">
+              Digite sua nova senha abaixo para acessar o OITICICA TEAM
+            </p>
+          </div>
+
+          {recoveryMessage.text && (
+            <div className="mb-4 p-3 rounded-xl text-sm border bg-red-500/10 border-red-500/30 text-red-300">
+              {recoveryMessage.text}
+            </div>
+          )}
+
+          <form onSubmit={handleUpdatePassword} className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Nova Senha (minimo 6 caracteres)
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="********"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={updatingPassword}
+              className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {updatingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
+              Salvar Nova Senha e Entrar
+            </button>
+          </form>
+        </div>
       </div>
     )
   }
@@ -92,7 +170,7 @@ export default function App() {
       return (
         <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
           <Crown className="w-3 h-3" />
-          CAPITÃO
+          CAPITAO
         </span>
       )
     }
@@ -100,7 +178,7 @@ export default function App() {
       return (
         <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
           <Award className="w-3 h-3" />
-          CO-CAPITÃO
+          CO-CAPITAO
         </span>
       )
     }
@@ -109,7 +187,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-24">
-      {/* Cabeçalho fixo no topo */}
       <header className="sticky top-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
         <div className="max-w-xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -124,7 +201,7 @@ export default function App() {
                 {renderRoleTag()}
               </div>
               <p className="text-[11px] text-slate-400">
-                Olá, {profile?.nome || 'Ciclista'}
+                Ola, {profile?.nome || 'Ciclista'}
               </p>
             </div>
           </div>
@@ -139,7 +216,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Conteúdo principal */}
       <main className="max-w-xl mx-auto px-4 pt-5">
         {activeTab === 'rides' && (
           <RidesTab session={session} userRole={userRole} />
@@ -152,7 +228,6 @@ export default function App() {
         )}
       </main>
 
-      {/* Barra de navegação inferior (estilo app mobile) */}
       <nav className="fixed bottom-0 inset-x-0 z-20 bg-slate-900/95 backdrop-blur-md border-t border-slate-800">
         <div className="max-w-xl mx-auto flex items-center justify-around py-2 px-2">
           <button

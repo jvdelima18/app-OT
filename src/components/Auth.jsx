@@ -1,9 +1,9 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { Bike, Mail, Lock, User, Loader2 } from 'lucide-react'
+import { Bike, Mail, Lock, User, Loader2, ArrowLeft } from 'lucide-react'
 
 export default function Auth() {
-  const [isSignUp, setIsSignUp] = useState(false)
+  const [mode, setMode] = useState('login') // 'login' | 'signup' | 'forgot'
   const [loading, setLoading] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,9 +16,18 @@ export default function Auth() {
     setMessage({ type: '', text: '' })
 
     try {
-      if (isSignUp) {
+      if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: window.location.origin
+        })
+        if (error) throw error
+        setMessage({
+          type: 'success',
+          text: 'Link de recuperacao enviado! Verifique sua caixa de entrada e a pasta de spam.'
+        })
+      } else if (mode === 'signup') {
         const { error } = await supabase.auth.signUp({
-          email,
+          email: email.trim(),
           password,
           options: {
             data: { nome, equipe: 'OITICICA TEAM' }
@@ -27,12 +36,12 @@ export default function Auth() {
         if (error) throw error
         setMessage({
           type: 'success',
-          text: 'Conta criada com sucesso! Se não entrar direto, faça login abaixo.'
+          text: 'Conta criada com sucesso! Se nao entrar direto, faca login abaixo.'
         })
-        setIsSignUp(false)
+        setMode('login')
       } else {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
+          email: email.trim(),
           password
         })
         if (error) throw error
@@ -60,9 +69,9 @@ export default function Auth() {
             OITICICA TEAM
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            {isSignUp
-              ? 'Crie sua conta de ciclista para confirmar presença nos pedais'
-              : 'Entre para ver a agenda de pedais e provas da equipe'}
+            {mode === 'signup' && 'Crie sua conta de ciclista para confirmar presenca nos pedais'}
+            {mode === 'login' && 'Entre para ver a agenda de pedais e provas da equipe'}
+            {mode === 'forgot' && 'Digite seu e-mail cadastrado para receber o link de redefinicao'}
           </p>
         </div>
 
@@ -79,10 +88,10 @@ export default function Auth() {
         )}
 
         <form onSubmit={handleAuth} className="space-y-4">
-          {isSignUp && (
+          {mode === 'signup' && (
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-1">
-                Nome ou Apelido no Pelotão
+                Nome ou Apelido no Pelotao
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
@@ -91,7 +100,7 @@ export default function Auth() {
                   required
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  placeholder="Ex: João Victor"
+                  placeholder="Ex: Joao Victor"
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
@@ -115,23 +124,39 @@ export default function Auth() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
-              Senha (mínimo 6 caracteres)
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
-              />
+          {mode !== 'forgot' && (
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-slate-400">
+                  Senha (minimo 6 caracteres)
+                </label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('forgot')
+                      setMessage({ type: '', text: '' })
+                    }}
+                    className="text-xs text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
+                  >
+                    Esqueci minha senha
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="********"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <button
             type="submit"
@@ -139,23 +164,39 @@ export default function Auth() {
             className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {isSignUp ? 'Criar Conta' : 'Entrar no App'}
+            {mode === 'signup' && 'Criar Conta'}
+            {mode === 'login' && 'Entrar no App'}
+            {mode === 'forgot' && 'Enviar Link de Recuperacao'}
           </button>
         </form>
 
         <div className="mt-6 text-center">
-          <button
-            type="button"
-            onClick={() => {
-              setIsSignUp(!isSignUp)
-              setMessage({ type: '', text: '' })
-            }}
-            className="text-sm text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
-          >
-            {isSignUp
-              ? 'Já tem cadastro? Fazer login'
-              : 'Primeiro acesso? Criar conta agora'}
-          </button>
+          {mode === 'forgot' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login')
+                setMessage({ type: '', text: '' })
+              }}
+              className="inline-flex items-center gap-1.5 text-sm text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Voltar para o login
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === 'signup' ? 'login' : 'signup')
+                setMessage({ type: '', text: '' })
+              }}
+              className="text-sm text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
+            >
+              {mode === 'signup'
+                ? 'Ja tem cadastro? Fazer login'
+                : 'Primeiro acesso? Criar conta agora'}
+            </button>
+          )}
         </div>
       </div>
     </div>
