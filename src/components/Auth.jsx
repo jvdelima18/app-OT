@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { Bike, Mail, Lock, User, Loader2, ArrowLeft } from 'lucide-react'
+import { Bike, Mail, Lock, User, Loader2, ArrowLeft, KeyRound } from 'lucide-react'
+
+const CODIGO_CONVITE_EQUIPE = 'OITICICATEAM';
 
 export default function Auth() {
   const [mode, setMode] = useState('login') // 'login' | 'signup' | 'forgot'
@@ -8,6 +10,7 @@ export default function Auth() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [nome, setNome] = useState('')
+  const [codigoConvite, setCodigoConvite] = useState('')
   const [message, setMessage] = useState({ type: '', text: '' })
   const [imgError, setImgError] = useState(false)
 
@@ -27,6 +30,7 @@ export default function Auth() {
           text: 'Link de recuperacao enviado! Verifique sua caixa de entrada e a pasta de spam.'
         })
       } else if (mode === 'signup') {
+        if (codigoConvite.trim().toUpperCase() !== CODIGO_CONVITE_EQUIPE) throw new Error('Codigo de convite incorreto. Peca o codigo oficial ao capitao da OITICICA TEAM.');
         const { error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -101,7 +105,8 @@ export default function Auth() {
 
         <form onSubmit={handleAuth} className="space-y-4">
           {mode === 'signup' && (
-            <div>
+            <>
+<div>
               <label className="block text-xs font-medium text-slate-400 mb-1">
                 Nome ou Apelido no Pelotao
               </label>
@@ -117,6 +122,23 @@ export default function Auth() {
                 />
               </div>
             </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Codigo de Convite da Equipe
+              </label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+                <input
+                  type="text"
+                  required
+                  value={codigoConvite}
+                  onChange={(e) => setCodigoConvite(e.target.value)}
+                  placeholder="Digite o codigo do pelotao"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+            </>
           )}
 
           <div>
