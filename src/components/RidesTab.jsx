@@ -313,6 +313,8 @@ export default function RidesTab({ session, userRole }) {
               ride.confirmacoes?.filter((c) => c.status === 'vou') || []
             const talvez =
               ride.confirmacoes?.filter((c) => c.status === 'talvez') || []
+            const naoVou =
+              ride.confirmacoes?.filter((c) => c.status === 'nao_vou') || []
 
             return (
               <div
@@ -438,7 +440,7 @@ export default function RidesTab({ session, userRole }) {
                     </span>
                   </div>
 
-                  {confirmados.length > 0 ? (
+                  {confirmados.length > 0 || talvez.length > 0 || naoVou.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
                       {confirmados.map((item) => (
                         <span
@@ -452,6 +454,14 @@ export default function RidesTab({ session, userRole }) {
                         <span
                           key={item.id}
                           className="text-xs bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'} (?)
+                        </span>
+                      ))}
+                      {naoVou.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-red-500/10 text-red-300 border border-red-500/20 px-2.5 py-0.5 rounded-full"
                         >
                           {item.ciclista?.nome || 'Ciclista'} (?)
                         </span>
