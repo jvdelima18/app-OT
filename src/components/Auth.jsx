@@ -68,7 +68,7 @@ export default function Auth() {
       {/* Imagem de fundo com desfoque suave */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px] opacity-45 pointer-events-none"
-        style={{ backgroundImage: "url('/bg-login.jpg')" }}
+        style={{ backgroundImage: "url('/bg-login.png')" }}
       />
       <div className="absolute inset-0 bg-slate-950/55 pointer-events-none" />
 
