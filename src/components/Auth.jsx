@@ -64,8 +64,15 @@ export default function Auth() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-4 py-8">
-      <div className="max-w-md w-full mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-4 py-8 overflow-hidden">
+      {/* Imagem de fundo com desfoque suave */}
+      <div
+        className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px] opacity-45 pointer-events-none"
+        style={{ backgroundImage: "url('/bg-login.jpg')" }}
+      />
+      <div className="absolute inset-0 bg-slate-950/55 pointer-events-none" />
+
+      <div className="relative z-10 max-w-md w-full mx-auto bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-2xl">
         <div className="flex flex-col items-center text-center mb-6">
           {!imgError ? (
             <div className="w-48 h-24 mb-3 flex items-center justify-center">
