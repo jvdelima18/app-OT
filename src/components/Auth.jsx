@@ -64,12 +64,12 @@ export default function Auth() {
       <div className="max-w-md w-full mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="flex flex-col items-center text-center mb-6">
           {!imgError ? (
-            <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-amber-500/40 bg-slate-950 shadow-lg mb-3 flex items-center justify-center">
+            <div className="w-44 h-24 p-2 rounded-2xl overflow-hidden border border-amber-500/30 bg-slate-950 shadow-lg mb-3 flex items-center justify-center">
               <img
                 src="/logo-oiticica.png"
                 alt="OITICICA TEAM"
                 onError={() => setImgError(true)}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
           ) : (
