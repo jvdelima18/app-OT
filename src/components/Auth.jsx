@@ -64,7 +64,7 @@ export default function Auth() {
       <div className="max-w-md w-full mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="flex flex-col items-center text-center mb-6">
           {!imgError ? (
-            <div className="w-44 h-24 p-2 rounded-2xl overflow-hidden border border-amber-500/30 bg-slate-950 shadow-lg mb-3 flex items-center justify-center">
+            <div className="w-48 h-24 mb-3 flex items-center justify-center">
               <img
                 src="/logo-oiticica.png"
                 alt="OITICICA TEAM"
