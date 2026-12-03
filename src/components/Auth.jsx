@@ -9,6 +9,7 @@ export default function Auth() {
   const [password, setPassword] = useState('')
   const [nome, setNome] = useState('')
   const [message, setMessage] = useState({ type: '', text: '' })
+  const [imgError, setImgError] = useState(false)
 
   const handleAuth = async (e) => {
     e.preventDefault()
@@ -62,9 +63,20 @@ export default function Auth() {
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-4 py-8">
       <div className="max-w-md w-full mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-14 h-14 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mb-3">
-            <Bike className="w-8 h-8 text-amber-400" />
-          </div>
+          {!imgError ? (
+            <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-amber-500/40 bg-slate-950 shadow-lg mb-3 flex items-center justify-center">
+              <img
+                src="/logo-oiticica.png"
+                alt="OITICICA TEAM"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          ) : (
+            <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mb-3">
+              <Bike className="w-8 h-8 text-amber-400" />
+            </div>
+          )}
           <h1 className="text-2xl font-bold tracking-tight text-white">
             OITICICA TEAM
           </h1>
