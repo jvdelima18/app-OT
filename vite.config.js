@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['icon.svg', 'logo-oiticica.png', 'bg-login.png'],
+      includeAssets: ['icon.svg', 'logo-oiticica.png', 'bg-login.png', 'logo-ot.jpg'],
       workbox: {
         cleanupOutdatedCaches: true,
         skipWaiting: true,

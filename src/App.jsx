@@ -20,6 +20,7 @@ export default function App() {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('rides')
+  const [headerImgError, setHeaderImgError] = useState(false)
 
   const [isRecoveringPassword, setIsRecoveringPassword] = useState(false)
   const [newPassword, setNewPassword] = useState('')
@@ -190,9 +191,20 @@ export default function App() {
       <header className="sticky top-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
         <div className="max-w-xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center">
-              <Bike className="w-5 h-5 text-amber-400" />
-            </div>
+            {!headerImgError ? (
+              <div className="w-9 h-9 rounded-xl overflow-hidden border border-amber-500/30 bg-slate-950 shrink-0 flex items-center justify-center">
+                <img
+                  src="/logo-ot.jpg"
+                  alt="OITICICA TEAM"
+                  onError={() => setHeaderImgError(true)}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ) : (
+              <div className="w-9 h-9 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center shrink-0">
+                <Bike className="w-5 h-5 text-amber-400" />
+              </div>
+            )}
             <div>
               <div className="flex items-center gap-1.5">
                 <h1 className="text-sm font-bold tracking-tight text-white">
