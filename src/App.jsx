@@ -194,10 +194,10 @@ export default function App() {
             {!headerImgError ? (
               <div className="w-9 h-9 rounded-xl overflow-hidden border border-amber-500/30 bg-slate-950 shrink-0 flex items-center justify-center">
                 <img
-                  src="/logo-ot.jpg"
+                  src="/logo-ot.png"
                   alt="OITICICA TEAM"
                   onError={() => setHeaderImgError(true)}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain p-1.5"
                 />
               </div>
             ) : (
