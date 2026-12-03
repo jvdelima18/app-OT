@@ -430,13 +430,14 @@ export default function RidesTab({ session, userRole }) {
                   </div>
                 </div>
 
-                {/* Lista de Quem Vai */}
+                {/* Lista de Respostas */}
                 <div className="border-t border-slate-800/80 pt-3">
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
-                    <Users className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2 flex-wrap">
+                    <Users className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span>
                       Confirmados ({confirmados.length})
                       {talvez.length > 0 && ` • Talvez (${talvez.length})`}
+                      {naoVou.length > 0 && ` • Não vão (${naoVou.length})`}
                     </span>
                   </div>
 
@@ -463,13 +464,13 @@ export default function RidesTab({ session, userRole }) {
                           key={item.id}
                           className="text-xs bg-red-500/10 text-red-300 border border-red-500/20 px-2.5 py-0.5 rounded-full"
                         >
-                          {item.ciclista?.nome || 'Ciclista'} (?)
+                          {item.ciclista?.nome || 'Ciclista'} (✕)
                         </span>
                       ))}
                     </div>
                   ) : (
                     <p className="text-xs text-slate-500">
-                      Ninguém confirmou ainda. Seja o primeiro!
+                      Ninguém respondeu ainda. Seja o primeiro!
                     </p>
                   )}
                 </div>
