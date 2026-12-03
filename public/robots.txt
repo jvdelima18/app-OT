@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://app-ot-kappa.vercel.app/sitemap.xml
