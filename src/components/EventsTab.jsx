@@ -11,7 +11,8 @@ import {
   ExternalLink,
   Users,
   Trash2,
-  Loader2
+  Loader2,
+  Share2
 } from 'lucide-react'
 
 export default function EventsTab({ session, userRole }) {
@@ -127,6 +128,30 @@ export default function EventsTab({ session, userRole }) {
     if (diffDays === 0) return 'É hoje!'
     if (diffDays === 1) return 'Amanhã'
     return `Faltam ${diffDays} dias`
+  }
+
+  const handleShareWhatsApp = (ev, inscritos, interessados) => {
+    const listaInscritos = inscritos.length > 0
+      ? inscritos.map((i) => '- ' + (i.ciclista?.nome || 'Ciclista')).join('\n')
+      : 'Nenhum inscrito marcado ainda'
+    const linhas = [
+      '*OITICICA TEAM - PROVA ALVO*',
+      '',
+      '*' + ev.nome_evento + '* (' + getDaysRemaining(ev.data_evento) + ')',
+      'Data: ' + formatDate(ev.data_evento),
+      'Local: ' + ev.cidade,
+      ev.descricao ? 'Info: ' + ev.descricao : '',
+      ev.link_inscricao ? 'Inscricao: ' + ev.link_inscricao : '',
+      '',
+      '*Inscritos da Equipe (' + inscritos.length + '):*',
+      listaInscritos,
+      interessados.length > 0 ? 'Interessados: ' + interessados.length : '',
+      '',
+      'Marque sua situacao no app:',
+      window.location.origin
+    ].filter(Boolean).join('\n')
+
+    window.open('https://wa.me/?text=' + encodeURIComponent(linhas), '_blank')
   }
 
   return (
@@ -271,6 +296,8 @@ export default function EventsTab({ session, userRole }) {
               ev.interesses?.filter((i) => i.status === 'inscrito') || []
             const interessados =
               ev.interesses?.filter((i) => i.status === 'tenho_interesse') || []
+            const naoVao =
+              ev.interesses?.filter((i) => i.status === 'nao_vou') || []
 
             return (
               <div
@@ -371,17 +398,28 @@ export default function EventsTab({ session, userRole }) {
                   </div>
                 </div>
 
+                {/* Compartilhar no WhatsApp */}
+                <button
+                  type="button"
+                  onClick={() => handleShareWhatsApp(ev, inscritos, interessados)}
+                  className="w-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <Share2 className="w-4 h-4 text-emerald-400" />
+                  Compartilhar Prova no WhatsApp
+                </button>
+
                 {/* Lista da Equipe */}
                 <div className="border-t border-slate-800/80 pt-3">
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
-                    <Users className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2 flex-wrap">
+                    <Users className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span>
                       Inscritos ({inscritos.length})
                       {interessados.length > 0 && ` • Interessados (${interessados.length})`}
+                      {naoVao.length > 0 && ` • Não vão (${naoVao.length})`}
                     </span>
                   </div>
 
-                  {inscritos.length > 0 || interessados.length > 0 ? (
+                  {inscritos.length > 0 || interessados.length > 0 || naoVao.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
                       {inscritos.map((item) => (
                         <span
@@ -399,10 +437,18 @@ export default function EventsTab({ session, userRole }) {
                           {item.ciclista?.nome || 'Ciclista'} (Interesse)
                         </span>
                       ))}
+                      {naoVao.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-red-500/10 text-red-300 border border-red-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'} (✕)
+                        </span>
+                      ))}
                     </div>
                   ) : (
                     <p className="text-xs text-slate-500">
-                      Ninguém marcou interesse nesta prova ainda.
+                      Ninguém respondeu nesta prova ainda.
                     </p>
                   )}
                 </div>

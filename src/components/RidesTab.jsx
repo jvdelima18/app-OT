@@ -12,7 +12,8 @@ import {
   Users,
   Trash2,
   Loader2,
-  Bike
+  Bike,
+  Share2
 } from 'lucide-react'
 
 export default function RidesTab({ session, userRole }) {
@@ -138,6 +139,30 @@ export default function RidesTab({ session, userRole }) {
       hour: '2-digit',
       minute: '2-digit'
     })
+  }
+
+  const handleShareWhatsApp = (ride, confirmados) => {
+    const lista = confirmados.length > 0
+      ? confirmados.map((i) => '- ' + (i.ciclista?.nome || 'Ciclista')).join('\n')
+      : 'Seja o primeiro a confirmar!'
+    const linhas = [
+      '*OITICICA TEAM - CONVOCACAO DE PEDAL*',
+      '',
+      '*' + ride.titulo + '*',
+      'Modalidade: ' + ride.modalidade + (ride.distancia_km ? ' (' + ride.distancia_km + ' km)' : ''),
+      'Data/Hora: ' + formatDateTime(ride.data_hora),
+      'Saida: ' + ride.ponto_encontro,
+      ride.descricao ? 'Obs: ' + ride.descricao : '',
+      ride.link_rota ? 'Rota: ' + ride.link_rota : '',
+      '',
+      '*Confirmados (' + confirmados.length + '):*',
+      lista,
+      '',
+      'Confirme sua presenca no app:',
+      window.location.origin
+    ].filter(Boolean).join('\n')
+
+    window.open('https://wa.me/?text=' + encodeURIComponent(linhas), '_blank')
   }
 
   return (
@@ -429,6 +454,16 @@ export default function RidesTab({ session, userRole }) {
                     </button>
                   </div>
                 </div>
+
+                {/* Compartilhar no WhatsApp */}
+                <button
+                  type="button"
+                  onClick={() => handleShareWhatsApp(ride, confirmados)}
+                  className="w-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <Share2 className="w-4 h-4 text-emerald-400" />
+                  Compartilhar Aviso no WhatsApp
+                </button>
 
                 {/* Lista de Respostas */}
                 <div className="border-t border-slate-800/80 pt-3">
