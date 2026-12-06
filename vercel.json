@@ -28,7 +28,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|manifest\\.webmanifest|sw\\.js|workbox-.*|.*\\.png|.*\\.svg|.*\\.ico|\\.well-known/).*)",
       "destination": "/index.html"
     }
   ]
