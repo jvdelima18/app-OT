@@ -258,18 +258,18 @@ export default function App() {
     <div className="flex flex-col h-full bg-[#081028] text-slate-200 select-none">
       {/* Logo / Marca */}
       <div className="px-5 pt-6 pb-5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1">
           {!headerImgError ? (
             <img
               src="/logo-ot.png"
               alt="OITICICA TEAM"
               onError={() => setHeaderImgError(true)}
-              className="w-10 h-10 object-contain shrink-0"
+              className="w-14 h-14 object-contain shrink-0 -ml-2"
             />
           ) : (
             <Bike className="w-7 h-7 text-[#CB3CFF] shrink-0" />
           )}
-          <h1 className="text-sm font-extrabold tracking-wide text-white leading-tight">
+          <h1 className="text-base font-extrabold tracking-wide text-white leading-tight -ml-1">
             OITICICA TEAM
           </h1>
         </div>
