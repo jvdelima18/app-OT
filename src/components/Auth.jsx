@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Bike, Mail, Lock, User, Loader2, ArrowLeft, KeyRound } from 'lucide-react'
 
-const CODIGO_CONVITE_EQUIPE = 'OITICICATEAM';
 
 export default function Auth() {
   const [mode, setMode] = useState('login') // 'login' | 'signup' | 'forgot'
@@ -30,12 +29,12 @@ export default function Auth() {
           text: 'Link de recuperacao enviado! Verifique sua caixa de entrada e a pasta de spam.'
         })
       } else if (mode === 'signup') {
-        if (codigoConvite.trim().toUpperCase() !== CODIGO_CONVITE_EQUIPE) throw new Error('Codigo de convite incorreto. Peca o codigo oficial ao capitao da OITICICA TEAM.');
+        if (!codigoConvite.trim()) throw new Error('Informe o codigo de convite da OITICICA TEAM.');
         const { error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            data: { nome, equipe: 'OITICICA TEAM' }
+            data: { nome, equipe: 'OITICICA TEAM', invite_code: codigoConvite.trim().toUpperCase() }
           }
         })
         if (error) throw error

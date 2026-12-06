@@ -4,9 +4,11 @@ import Auth from './components/Auth'
 import RidesTab from './components/RidesTab'
 import EventsTab from './components/EventsTab'
 import TeamTab from './components/TeamTab'
+import RankingTab from './components/RankingTab'
 import {
   Bike,
   Trophy,
+  Mountain,
   ShieldCheck,
   LogOut,
   Loader2,
@@ -235,6 +237,9 @@ export default function App() {
         {activeTab === 'events' && (
           <EventsTab session={session} userRole={userRole} />
         )}
+        {activeTab === 'ranking' && (
+          <RankingTab session={session} userRole={userRole} />
+        )}
         {activeTab === 'team' && userRole === 'dev' && (
           <TeamTab session={session} userRole={userRole} />
         )}
@@ -264,6 +269,18 @@ export default function App() {
           >
             <Trophy className="w-5 h-5" />
             <span className="text-[11px] font-semibold">Provas Alvo</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('ranking')}
+            className={`flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl transition cursor-pointer ${
+              activeTab === 'ranking'
+                ? 'text-amber-400'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Mountain className="w-5 h-5" />
+            <span className="text-[11px] font-semibold">Bolao</span>
           </button>
 
           {userRole === 'dev' && (

@@ -1,0 +1,2019 @@
+﻿=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\components\Auth.jsx ===
+import { useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { Bike, Mail, Lock, User, Loader2, ArrowLeft, KeyRound } from 'lucide-react'
+
+const CODIGO_CONVITE_EQUIPE = 'OITICICATEAM';
+
+export default function Auth() {
+  const [mode, setMode] = useState('login') // 'login' | 'signup' | 'forgot'
+  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [nome, setNome] = useState('')
+  const [codigoConvite, setCodigoConvite] = useState('')
+  const [message, setMessage] = useState({ type: '', text: '' })
+  const [imgError, setImgError] = useState(false)
+
+  const handleAuth = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    setMessage({ type: '', text: '' })
+
+    try {
+      if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: window.location.origin
+        })
+        if (error) throw error
+        setMessage({
+          type: 'success',
+          text: 'Link de recuperacao enviado! Verifique sua caixa de entrada e a pasta de spam.'
+        })
+      } else if (mode === 'signup') {
+        if (codigoConvite.trim().toUpperCase() !== CODIGO_CONVITE_EQUIPE) throw new Error('Codigo de convite incorreto. Peca o codigo oficial ao capitao da OITICICA TEAM.');
+        const { error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { nome, equipe: 'OITICICA TEAM' }
+          }
+        })
+        if (error) throw error
+        setMessage({
+          type: 'success',
+          text: 'Conta criada com sucesso! Se nao entrar direto, faca login abaixo.'
+        })
+        setMode('login')
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password
+        })
+        if (error) throw error
+      }
+    } catch (error) {
+      setMessage({
+        type: 'error',
+        text: error.message === 'Invalid login credentials'
+          ? 'E-mail ou senha incorretos.'
+          : error.message
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-4 py-8 overflow-hidden">
+      {/* Imagem de fundo com desfoque suave */}
+      <div
+        className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px] opacity-45 pointer-events-none"
+        style={{ backgroundImage: "url('/bg-login.png')" }}
+      />
+      <div className="absolute inset-0 bg-slate-950/55 pointer-events-none" />
+
+      <div className="relative z-10 max-w-md w-full mx-auto bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        <div className="flex flex-col items-center text-center mb-6">
+          {!imgError ? (
+            <div className="w-48 h-24 mb-3 flex items-center justify-center">
+              <img
+                src="/logo-oiticica.png"
+                alt="OITICICA TEAM"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          ) : (
+            <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mb-3">
+              <Bike className="w-8 h-8 text-amber-400" />
+            </div>
+          )}
+          <h1 className="text-2xl font-bold tracking-tight text-white">
+            OITICICA TEAM
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            {mode === 'signup' && 'Crie sua conta de ciclista para confirmar presenca nos pedais'}
+            {mode === 'login' && 'Entre para ver a agenda de pedais e provas da equipe'}
+            {mode === 'forgot' && 'Digite seu e-mail cadastrado para receber o link de redefinicao'}
+          </p>
+        </div>
+
+        {message.text && (
+          <div
+            className={`mb-4 p-3 rounded-xl text-sm border ${
+              message.type === 'error'
+                ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+            }`}
+          >
+            {message.text}
+          </div>
+        )}
+
+        <form onSubmit={handleAuth} className="space-y-4">
+          {mode === 'signup' && (
+            <>
+<div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Nome ou Apelido no Pelotao
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+                <input
+                  type="text"
+                  required
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  placeholder="Ex: Joao Victor"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Codigo de Convite da Equipe
+              </label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+                <input
+                  type="text"
+                  required
+                  value={codigoConvite}
+                  onChange={(e) => setCodigoConvite(e.target.value)}
+                  placeholder="Digite o codigo do pelotao"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+            </>
+          )}
+
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1">
+              E-mail
+            </label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="seuemail@exemplo.com"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          {mode !== 'forgot' && (
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-slate-400">
+                  Senha (minimo 6 caracteres)
+                </label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('forgot')
+                      setMessage({ type: '', text: '' })
+                    }}
+                    className="text-xs text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
+                  >
+                    Esqueci minha senha
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="********"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+            {mode === 'signup' && 'Criar Conta'}
+            {mode === 'login' && 'Entrar no App'}
+            {mode === 'forgot' && 'Enviar Link de Recuperacao'}
+          </button>
+        </form>
+
+        <div className="mt-6 text-center">
+          {mode === 'forgot' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login')
+                setMessage({ type: '', text: '' })
+              }}
+              className="inline-flex items-center gap-1.5 text-sm text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Voltar para o login
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === 'signup' ? 'login' : 'signup')
+                setMessage({ type: '', text: '' })
+              }}
+              className="text-sm text-amber-400 hover:text-amber-300 font-medium cursor-pointer"
+            >
+              {mode === 'signup'
+                ? 'Ja tem cadastro? Fazer login'
+                : 'Primeiro acesso? Criar conta agora'}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\components\EventsTab.jsx ===
+import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+import {
+  Trophy,
+  Calendar,
+  MapPin,
+  Plus,
+  CheckCircle2,
+  Star,
+  X,
+  ExternalLink,
+  Users,
+  Trash2,
+  Loader2,
+  Share2
+} from 'lucide-react'
+
+export default function EventsTab({ session, userRole }) {
+  const [events, setEvents] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [showForm, setShowForm] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  // Verifica se o usuário tem permissão de liderança
+  const canManage = ['dev', 'capitao', 'co_capitao'].includes(userRole)
+
+  // Campos do formulário de novo evento
+  const [nomeEvento, setNomeEvento] = useState('')
+  const [dataEvento, setDataEvento] = useState('')
+  const [cidade, setCidade] = useState('')
+  const [linkInscricao, setLinkInscricao] = useState('')
+  const [descricao, setDescricao] = useState('')
+
+  const fetchEvents = async () => {
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('target_events')
+      .select(`
+        *,
+        interesses:event_interests(
+          id,
+          status,
+          user_id,
+          ciclista:profiles(nome)
+        )
+      `)
+      .order('data_evento', { ascending: true })
+
+    if (!error && data) {
+      setEvents(data)
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    fetchEvents()
+  }, [])
+
+  const handleCreateEvent = async (e) => {
+    e.preventDefault()
+    if (!canManage) return
+    setSaving(true)
+
+    const { error } = await supabase.from('target_events').insert([
+      {
+        nome_evento: nomeEvento,
+        data_evento: dataEvento,
+        cidade,
+        link_inscricao: linkInscricao.trim() || null,
+        descricao: descricao.trim() || null,
+        criado_por: session.user.id
+      }
+    ])
+
+    setSaving(false)
+
+    if (!error) {
+      setNomeEvento('')
+      setDataEvento('')
+      setCidade('')
+      setLinkInscricao('')
+      setDescricao('')
+      setShowForm(false)
+      fetchEvents()
+    } else {
+      alert('Erro ao cadastrar prova: ' + error.message)
+    }
+  }
+
+  const handleInterest = async (eventId, status) => {
+    const { error } = await supabase
+      .from('event_interests')
+      .upsert(
+        {
+          event_id: eventId,
+          user_id: session.user.id,
+          status,
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: 'event_id,user_id' }
+      )
+
+    if (!error) {
+      fetchEvents()
+    }
+  }
+
+  const handleDeleteEvent = async (eventId) => {
+    if (!canManage) return
+    if (!confirm('Deseja realmente apagar esta prova alvo?')) return
+    const { error } = await supabase.from('target_events').delete().eq('id', eventId)
+    if (!error) fetchEvents()
+  }
+
+  const formatDate = (dateStr) => {
+    const [year, month, day] = dateStr.split('-')
+    return `${day}/${month}/${year}`
+  }
+
+  const getDaysRemaining = (dateStr) => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const target = new Date(`${dateStr}T00:00:00`)
+    const diffTime = target - today
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+
+    if (diffDays < 0) return 'Encerrado'
+    if (diffDays === 0) return 'É hoje!'
+    if (diffDays === 1) return 'Amanhã'
+    return `Faltam ${diffDays} dias`
+  }
+
+  const handleShareWhatsApp = (ev, inscritos, interessados) => {
+    const listaInscritos = inscritos.length > 0
+      ? inscritos.map((i) => '- ' + (i.ciclista?.nome || 'Ciclista')).join('\n')
+      : 'Nenhum inscrito marcado ainda'
+    const linhas = [
+      '*OITICICA TEAM - PROVA ALVO*',
+      '',
+      '*' + ev.nome_evento + '* (' + getDaysRemaining(ev.data_evento) + ')',
+      'Data: ' + formatDate(ev.data_evento),
+      'Local: ' + ev.cidade,
+      ev.descricao ? 'Info: ' + ev.descricao : '',
+      ev.link_inscricao ? 'Inscricao: ' + ev.link_inscricao : '',
+      '',
+      '*Inscritos da Equipe (' + inscritos.length + '):*',
+      listaInscritos,
+      interessados.length > 0 ? 'Interessados: ' + interessados.length : '',
+      '',
+      'Marque sua situacao no app:',
+      window.location.origin
+    ].filter(Boolean).join('\n')
+
+    window.open('https://wa.me/?text=' + encodeURIComponent(linhas), '_blank')
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Cabeçalho */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-white">Provas & Eventos Alvo</h2>
+          <p className="text-xs text-slate-400">
+            {canManage
+              ? 'Gerencie o calendário de competições da OITICICA TEAM'
+              : 'Competições e desafios no radar da OITICICA TEAM'}
+          </p>
+        </div>
+
+        {canManage && (
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
+          >
+            {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {showForm ? 'Cancelar' : 'Nova Prova'}
+          </button>
+        )}
+      </div>
+
+      {/* Formulário de Nova Prova (apenas liderança) */}
+      {canManage && showForm && (
+        <form
+          onSubmit={handleCreateEvent}
+          className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-lg"
+        >
+          <h3 className="text-sm font-semibold text-amber-400">
+            Cadastrar Evento / Prova Alvo
+          </h3>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Nome da Prova ou Desafio *
+            </label>
+            <input
+              type="text"
+              required
+              value={nomeEvento}
+              onChange={(e) => setNomeEvento(e.target.value)}
+              placeholder="Ex: Desafio MTB Serra de Martins / Copa Alto Oeste"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">
+                Data do Evento *
+              </label>
+              <input
+                type="date"
+                required
+                value={dataEvento}
+                onChange={(e) => setDataEvento(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">
+                Cidade / Local *
+              </label>
+              <input
+                type="text"
+                required
+                value={cidade}
+                onChange={(e) => setCidade(e.target.value)}
+                placeholder="Ex: Pau dos Ferros - RN"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Link de Inscrição / Regulamento
+            </label>
+            <input
+              type="url"
+              value={linkInscricao}
+              onChange={(e) => setLinkInscricao(e.target.value)}
+              placeholder="https://..."
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Observações (Percursos, lotes, logística)
+            </label>
+            <textarea
+              rows={2}
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+              placeholder="Ex: Percurso Pró 75km e Sport 45km. 1º lote até dia 15..."
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Salvar Prova Alvo
+          </button>
+        </form>
+      )}
+
+      {/* Lista de Provas */}
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
+        </div>
+      ) : events.length === 0 ? (
+        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+          <Trophy className="w-10 h-10 text-slate-600 mx-auto mb-2" />
+          <p className="text-sm text-slate-300 font-medium">
+            Nenhuma prova alvo cadastrada
+          </p>
+          <p className="text-xs text-slate-500 mt-1">
+            {canManage
+              ? 'Clique em "Nova Prova" acima para adicionar as competições da equipe.'
+              : 'Aguarde o Capitão ou Co-capitão cadastrar as próximas competições.'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {events.map((ev) => {
+            const myStatus = ev.interesses?.find(
+              (i) => i.user_id === session.user.id
+            )?.status
+
+            const inscritos =
+              ev.interesses?.filter((i) => i.status === 'inscrito') || []
+            const interessados =
+              ev.interesses?.filter((i) => i.status === 'tenho_interesse') || []
+            const naoVao =
+              ev.interesses?.filter((i) => i.status === 'nao_vou') || []
+
+            return (
+              <div
+                key={ev.id}
+                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-md"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                      {getDaysRemaining(ev.data_evento)}
+                    </span>
+                    <h3 className="text-base font-bold text-white mt-1.5">
+                      {ev.nome_evento}
+                    </h3>
+                  </div>
+
+                  {canManage && (
+                    <button
+                      onClick={() => handleDeleteEvent(ev.id)}
+                      title="Apagar prova"
+                      className="text-slate-500 hover:text-red-400 p-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 text-xs text-slate-300">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>{formatDate(ev.data_evento)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>{ev.cidade}</span>
+                  </div>
+                </div>
+
+                {ev.descricao && (
+                  <p className="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                    {ev.descricao}
+                  </p>
+                )}
+
+                {ev.link_inscricao && (
+                  <a
+                    href={ev.link_inscricao}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between w-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition"
+                  >
+                    <span>Acessar Site / Inscrição da Prova</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+
+                {/* Botões de Status */}
+                <div className="pt-1">
+                  <p className="text-[11px] font-medium text-slate-400 mb-2">
+                    Sua situação nesta prova:
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => handleInterest(ev.id, 'inscrito')}
+                      className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
+                        myStatus === 'inscrito'
+                          ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-emerald-500/50'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Inscrito
+                    </button>
+
+                    <button
+                      onClick={() => handleInterest(ev.id, 'tenho_interesse')}
+                      className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
+                        myStatus === 'tenho_interesse'
+                          ? 'bg-amber-500 text-slate-950 border-amber-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-amber-500/50'
+                      }`}
+                    >
+                      <Star className="w-3.5 h-3.5" />
+                      Interesse
+                    </button>
+
+                    <button
+                      onClick={() => handleInterest(ev.id, 'nao_vou')}
+                      className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
+                        myStatus === 'nao_vou'
+                          ? 'bg-red-500 text-white border-red-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-red-500/50'
+                      }`}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Não vou
+                    </button>
+                  </div>
+                </div>
+
+                {/* Compartilhar no WhatsApp */}
+                <button
+                  type="button"
+                  onClick={() => handleShareWhatsApp(ev, inscritos, interessados)}
+                  className="w-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <Share2 className="w-4 h-4 text-emerald-400" />
+                  Compartilhar Prova no WhatsApp
+                </button>
+
+                {/* Lista da Equipe */}
+                <div className="border-t border-slate-800/80 pt-3">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2 flex-wrap">
+                    <Users className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>
+                      Inscritos ({inscritos.length})
+                      {interessados.length > 0 && ` • Interessados (${interessados.length})`}
+                      {naoVao.length > 0 && ` • Não vão (${naoVao.length})`}
+                    </span>
+                  </div>
+
+                  {inscritos.length > 0 || interessados.length > 0 || naoVao.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {inscritos.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'} (Inscrito)
+                        </span>
+                      ))}
+                      {interessados.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'} (Interesse)
+                        </span>
+                      ))}
+                      {naoVao.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-red-500/10 text-red-300 border border-red-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'} (✕)
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">
+                      Ninguém respondeu nesta prova ainda.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\components\RidesTab.jsx ===
+import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+import {
+  Calendar,
+  MapPin,
+  Route,
+  Plus,
+  Check,
+  HelpCircle,
+  X,
+  ExternalLink,
+  Users,
+  Trash2,
+  Loader2,
+  Bike,
+  Share2
+} from 'lucide-react'
+
+export default function RidesTab({ session, userRole }) {
+  const [rides, setRides] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [showForm, setShowForm] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  // Verifica se o usuário tem permissão de liderança
+  const canManage = ['dev', 'capitao', 'co_capitao'].includes(userRole)
+
+  // Campos do formulário de novo pedal
+  const [titulo, setTitulo] = useState('')
+  const [dataHora, setDataHora] = useState('')
+  const [pontoEncontro, setPontoEncontro] = useState('')
+  const [modalidade, setModalidade] = useState('Speed')
+  const [distanciaKm, setDistanciaKm] = useState('')
+  const [linkRota, setLinkRota] = useState('')
+  const [descricao, setDescricao] = useState('')
+
+  const fetchRides = async () => {
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('rides')
+      .select(`
+        *,
+        criador:profiles!rides_criado_por_fkey(nome),
+        confirmacoes:ride_confirmations(
+          id,
+          status,
+          user_id,
+          ciclista:profiles(nome)
+        )
+      `)
+      .order('data_hora', { ascending: true })
+
+    if (!error && data) {
+      setRides(data)
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    fetchRides()
+  }, [])
+
+  const handleCreateRide = async (e) => {
+    e.preventDefault()
+    if (!canManage) return
+    setSaving(true)
+
+    const { error } = await supabase.from('rides').insert([
+      {
+        titulo,
+        data_hora: new Date(dataHora).toISOString(),
+        ponto_encontro: pontoEncontro,
+        modalidade,
+        distancia_km: distanciaKm ? Number(distanciaKm) : null,
+        link_rota: linkRota.trim() || null,
+        descricao: descricao.trim() || null,
+        criado_por: session.user.id
+      }
+    ])
+
+    setSaving(false)
+
+    if (!error) {
+      setTitulo('')
+      setDataHora('')
+      setPontoEncontro('')
+      setModalidade('Speed')
+      setDistanciaKm('')
+      setLinkRota('')
+      setDescricao('')
+      setShowForm(false)
+      fetchRides()
+    } else {
+      alert('Erro ao criar pedal: ' + error.message)
+    }
+  }
+
+  const handleRSVP = async (rideId, status) => {
+    const { error } = await supabase
+      .from('ride_confirmations')
+      .upsert(
+        {
+          ride_id: rideId,
+          user_id: session.user.id,
+          status,
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: 'ride_id,user_id' }
+      )
+
+    if (!error) {
+      fetchRides()
+    }
+  }
+
+  const handleDeleteRide = async (rideId) => {
+    if (!canManage) return
+    if (!confirm('Deseja realmente apagar este pedal da agenda?')) return
+    const { error } = await supabase.from('rides').delete().eq('id', rideId)
+    if (!error) fetchRides()
+  }
+
+  const getRoutePlatform = (url) => {
+    if (!url) return 'Abrir Rota'
+    const lower = url.toLowerCase()
+    if (lower.includes('strava')) return 'Ver Rota no Strava'
+    if (lower.includes('garmin')) return 'Ver Rota no Garmin'
+    if (lower.includes('ridewithgps')) return 'Ver Rota no RideWithGPS'
+    if (lower.includes('maps') || lower.includes('goo.gl')) return 'Ver no Google Maps'
+    return 'Abrir Link da Rota'
+  }
+
+  const formatDateTime = (isoString) => {
+    const date = new Date(isoString)
+    return date.toLocaleString('pt-BR', {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
+
+  const handleShareWhatsApp = (ride, confirmados) => {
+    const lista = confirmados.length > 0
+      ? confirmados.map((i) => '- ' + (i.ciclista?.nome || 'Ciclista')).join('\n')
+      : 'Seja o primeiro a confirmar!'
+    const linhas = [
+      '*OITICICA TEAM - CONVOCACAO DE PEDAL*',
+      '',
+      '*' + ride.titulo + '*',
+      'Modalidade: ' + ride.modalidade + (ride.distancia_km ? ' (' + ride.distancia_km + ' km)' : ''),
+      'Data/Hora: ' + formatDateTime(ride.data_hora),
+      'Saida: ' + ride.ponto_encontro,
+      ride.descricao ? 'Obs: ' + ride.descricao : '',
+      ride.link_rota ? 'Rota: ' + ride.link_rota : '',
+      '',
+      '*Confirmados (' + confirmados.length + '):*',
+      lista,
+      '',
+      'Confirme sua presenca no app:',
+      window.location.origin
+    ].filter(Boolean).join('\n')
+
+    window.open('https://wa.me/?text=' + encodeURIComponent(linhas), '_blank')
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Cabeçalho da seção */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-white">Agenda de Pedais</h2>
+          <p className="text-xs text-slate-400">
+            {canManage
+              ? 'Gerencie os treinos ou confirme sua presença'
+              : 'Confirme sua presença nos próximos treinos'}
+          </p>
+        </div>
+
+        {canManage && (
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
+          >
+            {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {showForm ? 'Cancelar' : 'Novo Pedal'}
+          </button>
+        )}
+      </div>
+
+      {/* Formulário de Novo Pedal (apenas liderança) */}
+      {canManage && showForm && (
+        <form
+          onSubmit={handleCreateRide}
+          className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-lg"
+        >
+          <h3 className="text-sm font-semibold text-amber-400">
+            Agendar Novo Pedal
+          </h3>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Título do Pedal *
+            </label>
+            <input
+              type="text"
+              required
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              placeholder="Ex: Treinão Z2 Pau dos Ferros / Longão Domingo"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">
+                Data e Horário *
+              </label>
+              <input
+                type="datetime-local"
+                required
+                value={dataHora}
+                onChange={(e) => setDataHora(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">
+                Ponto de Encontro *
+              </label>
+              <input
+                type="text"
+                required
+                value={pontoEncontro}
+                onChange={(e) => setPontoEncontro(e.target.value)}
+                placeholder="Ex: Posto Central / Praça Matriz"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">
+                Modalidade
+              </label>
+              <select
+                value={modalidade}
+                onChange={(e) => setModalidade(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              >
+                <option value="Speed">Speed</option>
+                <option value="MTB">MTB</option>
+                <option value="Misto">Misto</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">
+                Distância (km)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={distanciaKm}
+                onChange={(e) => setDistanciaKm(e.target.value)}
+                placeholder="Ex: 85"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Link da Rota (Strava, Garmin, Google Maps)
+            </label>
+            <input
+              type="url"
+              value={linkRota}
+              onChange={(e) => setLinkRota(e.target.value)}
+              placeholder="https://www.strava.com/routes/..."
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              Detalhes / Ritmo / Observações
+            </label>
+            <textarea
+              rows={2}
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+              placeholder="Ex: Saída pontual, ritmo controlado Z2, levar 2 caramanholas..."
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Publicar Pedal na Agenda
+          </button>
+        </form>
+      )}
+
+      {/* Lista de Pedais */}
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
+        </div>
+      ) : rides.length === 0 ? (
+        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+          <Bike className="w-10 h-10 text-slate-600 mx-auto mb-2" />
+          <p className="text-sm text-slate-300 font-medium">
+            Nenhum pedal agendado ainda
+          </p>
+          <p className="text-xs text-slate-500 mt-1">
+            {canManage
+              ? 'Clique em "Novo Pedal" acima para lançar o próximo treino da OITICICA TEAM.'
+              : 'Aguarde o Capitão ou Co-capitão publicar o próximo treino da equipe.'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {rides.map((ride) => {
+            const myConfirmation = ride.confirmacoes?.find(
+              (c) => c.user_id === session.user.id
+            )?.status
+
+            const confirmados =
+              ride.confirmacoes?.filter((c) => c.status === 'vou') || []
+            const talvez =
+              ride.confirmacoes?.filter((c) => c.status === 'talvez') || []
+            const naoVou =
+              ride.confirmacoes?.filter((c) => c.status === 'nao_vou') || []
+
+            return (
+              <div
+                key={ride.id}
+                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-md"
+              >
+                {/* Topo do Card */}
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        {ride.modalidade}
+                      </span>
+                      {ride.distancia_km && (
+                        <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
+                          {ride.distancia_km} km
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-base font-bold text-white mt-1.5">
+                      {ride.titulo}
+                    </h3>
+                  </div>
+
+                  {canManage && (
+                    <button
+                      onClick={() => handleDeleteRide(ride.id)}
+                      title="Apagar pedal"
+                      className="text-slate-500 hover:text-red-400 p-1.5 rounded-lg transition cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Informações de Data e Local */}
+                <div className="space-y-1.5 text-xs text-slate-300">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span className="capitalize">
+                      {formatDateTime(ride.data_hora)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>{ride.ponto_encontro}</span>
+                  </div>
+                </div>
+
+                {ride.descricao && (
+                  <p className="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                    {ride.descricao}
+                  </p>
+                )}
+
+                {/* Botão da Rota Strava / Garmin */}
+                {ride.link_rota && (
+                  <a
+                    href={ride.link_rota}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between w-full bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Route className="w-4 h-4 text-orange-400" />
+                      {getRoutePlatform(ride.link_rota)}
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+
+                {/* Botões de Confirmação de Presença */}
+                <div className="pt-1">
+                  <p className="text-[11px] font-medium text-slate-400 mb-2">
+                    Sua presença:
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => handleRSVP(ride.id, 'vou')}
+                      className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
+                        myConfirmation === 'vou'
+                          ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-emerald-500/50'
+                      }`}
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      Vou
+                    </button>
+
+                    <button
+                      onClick={() => handleRSVP(ride.id, 'talvez')}
+                      className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
+                        myConfirmation === 'talvez'
+                          ? 'bg-amber-500 text-slate-950 border-amber-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-amber-500/50'
+                      }`}
+                    >
+                      <HelpCircle className="w-3.5 h-3.5" />
+                      Talvez
+                    </button>
+
+                    <button
+                      onClick={() => handleRSVP(ride.id, 'nao_vou')}
+                      className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
+                        myConfirmation === 'nao_vou'
+                          ? 'bg-red-500 text-white border-red-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-red-500/50'
+                      }`}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Não vou
+                    </button>
+                  </div>
+                </div>
+
+                {/* Compartilhar no WhatsApp */}
+                <button
+                  type="button"
+                  onClick={() => handleShareWhatsApp(ride, confirmados)}
+                  className="w-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <Share2 className="w-4 h-4 text-emerald-400" />
+                  Compartilhar Aviso no WhatsApp
+                </button>
+
+                {/* Lista de Respostas */}
+                <div className="border-t border-slate-800/80 pt-3">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2 flex-wrap">
+                    <Users className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>
+                      Confirmados ({confirmados.length})
+                      {talvez.length > 0 && ` • Talvez (${talvez.length})`}
+                      {naoVou.length > 0 && ` • Não vão (${naoVou.length})`}
+                    </span>
+                  </div>
+
+                  {confirmados.length > 0 || talvez.length > 0 || naoVou.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {confirmados.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'}
+                        </span>
+                      ))}
+                      {talvez.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'} (?)
+                        </span>
+                      ))}
+                      {naoVou.map((item) => (
+                        <span
+                          key={item.id}
+                          className="text-xs bg-red-500/10 text-red-300 border border-red-500/20 px-2.5 py-0.5 rounded-full"
+                        >
+                          {item.ciclista?.nome || 'Ciclista'} (✕)
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">
+                      Ninguém respondeu ainda. Seja o primeiro!
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\components\TeamTab.jsx ===
+import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+import {
+  ShieldCheck,
+  Search,
+  Users,
+  Crown,
+  Award,
+  UserCheck,
+  Loader2
+} from 'lucide-react'
+
+export default function TeamTab({ session, userRole }) {
+  const [members, setMembers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [updatingId, setUpdatingId] = useState(null)
+
+  const fetchMembers = async () => {
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, nome, equipe, role, created_at')
+      .order('nome', { ascending: true })
+
+    if (!error && data) {
+      setMembers(data)
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    if (userRole === 'dev') {
+      fetchMembers()
+    }
+  }, [userRole])
+
+  const handleRoleChange = async (memberId, newRole) => {
+    if (userRole !== 'dev' || memberId === session.user.id) return
+    setUpdatingId(memberId)
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ role: newRole })
+      .eq('id', memberId)
+
+    setUpdatingId(null)
+
+    if (!error) {
+      setMembers((prev) =>
+        prev.map((m) => (m.id === memberId ? { ...m, role: newRole } : m))
+      )
+    } else {
+      alert('Erro ao atualizar cargo: ' + error.message)
+    }
+  }
+
+  const getRoleBadge = (role) => {
+    switch (role) {
+      case 'dev':
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Desenvolvedor
+          </span>
+        )
+      case 'capitao':
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <Crown className="w-3.5 h-3.5" />
+            Capitão
+          </span>
+        )
+      case 'co_capitao':
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            <Award className="w-3.5 h-3.5" />
+            Co-capitão
+          </span>
+        )
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
+            <UserCheck className="w-3.5 h-3.5" />
+            Membro
+          </span>
+        )
+    }
+  }
+
+  if (userRole !== 'dev') {
+    return null
+  }
+
+  const filteredMembers = members.filter((m) =>
+    m.nome?.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  return (
+    <div className="space-y-5">
+      {/* Cabeçalho */}
+      <div>
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-5 h-5 text-purple-400" />
+          <h2 className="text-lg font-bold text-white">Gestão da Equipe</h2>
+        </div>
+        <p className="text-xs text-slate-400 mt-0.5">
+          Painel exclusivo do Desenvolvedor: defina quem pode criar pedais e provas alvo
+        </p>
+      </div>
+
+      {/* Resumo de permissões */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1.5">
+        <p className="font-semibold text-amber-400">Níveis de acesso da OITICICA TEAM:</p>
+        <p>• <strong className="text-white">Capitão / Co-capitão:</strong> Podem publicar e apagar Pedais e Provas Alvo.</p>
+        <p>• <strong className="text-white">Membro:</strong> Visualiza a agenda e confirma presença nos eventos.</p>
+      </div>
+
+      {/* Busca por nome */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Buscar ciclista pelo nome..."
+          className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+        />
+      </div>
+
+      {/* Lista de Membros */}
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
+        </div>
+      ) : filteredMembers.length === 0 ? (
+        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+          <Users className="w-10 h-10 text-slate-600 mx-auto mb-2" />
+          <p className="text-sm text-slate-300 font-medium">
+            Nenhum ciclista encontrado
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredMembers.map((member) => {
+            const isSelf = member.id === session.user.id
+
+            return (
+              <div
+                key={member.id}
+                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-bold text-white">
+                      {member.nome}
+                    </span>
+                    {getRoleBadge(member.role)}
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    {member.equipe || 'OITICICA TEAM'}
+                  </p>
+                </div>
+
+                {!isSelf && (
+                  <div className="flex items-center gap-2">
+                    {updatingId === member.id && (
+                      <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
+                    )}
+                    <select
+                      value={member.role || 'membro'}
+                      disabled={updatingId === member.id}
+                      onChange={(e) => handleRoleChange(member.id, e.target.value)}
+                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                    >
+                      <option value="membro">Membro (Padrão)</option>
+                      <option value="co_capitao">Co-capitão (Liderança)</option>
+                      <option value="capitao">Capitão (Liderança)</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\lib\supabase.js ===
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\App.css ===
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\App.jsx ===
+import { useState, useEffect } from 'react'
+import { supabase } from './lib/supabase'
+import Auth from './components/Auth'
+import RidesTab from './components/RidesTab'
+import EventsTab from './components/EventsTab'
+import TeamTab from './components/TeamTab'
+import {
+  Bike,
+  Trophy,
+  ShieldCheck,
+  LogOut,
+  Loader2,
+  Crown,
+  Award,
+  KeyRound
+} from 'lucide-react'
+
+export default function App() {
+  const [session, setSession] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [activeTab, setActiveTab] = useState('rides')
+  const [headerImgError, setHeaderImgError] = useState(false)
+
+  const [isRecoveringPassword, setIsRecoveringPassword] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [updatingPassword, setUpdatingPassword] = useState(false)
+  const [recoveryMessage, setRecoveryMessage] = useState({ type: '', text: '' })
+
+  const fetchProfile = async (userId) => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single()
+
+    if (!error && data) {
+      setProfile(data)
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session)
+      if (session) {
+        fetchProfile(session.user.id)
+      } else {
+        setLoading(false)
+      }
+    })
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsRecoveringPassword(true)
+      }
+      setSession(session)
+      if (session) {
+        setLoading(true)
+        fetchProfile(session.user.id)
+      } else {
+        setProfile(null)
+        setLoading(false)
+      }
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const handleUpdatePassword = async (e) => {
+    e.preventDefault()
+    setUpdatingPassword(true)
+    setRecoveryMessage({ type: '', text: '' })
+
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    })
+
+    setUpdatingPassword(false)
+
+    if (error) {
+      setRecoveryMessage({ type: 'error', text: error.message })
+    } else {
+      setNewPassword('')
+      setIsRecoveringPassword(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+    setActiveTab('rides')
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-300 gap-3">
+        <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
+        <p className="text-xs text-slate-400">Carregando OITICICA TEAM...</p>
+      </div>
+    )
+  }
+
+  if (isRecoveringPassword) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-4 py-8">
+        <div className="max-w-md w-full mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div className="flex flex-col items-center text-center mb-6">
+            <div className="w-14 h-14 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mb-3">
+              <KeyRound className="w-7 h-7 text-amber-400" />
+            </div>
+            <h1 className="text-xl font-bold text-white">Definir Nova Senha</h1>
+            <p className="text-xs text-slate-400 mt-1">
+              Digite sua nova senha abaixo para acessar o OITICICA TEAM
+            </p>
+          </div>
+
+          {recoveryMessage.text && (
+            <div className="mb-4 p-3 rounded-xl text-sm border bg-red-500/10 border-red-500/30 text-red-300">
+              {recoveryMessage.text}
+            </div>
+          )}
+
+          <form onSubmit={handleUpdatePassword} className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Nova Senha (minimo 6 caracteres)
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="********"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={updatingPassword}
+              className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {updatingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
+              Salvar Nova Senha e Entrar
+            </button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+
+  if (!session) {
+    return <Auth />
+  }
+
+  const userRole = profile?.role || 'membro'
+
+  const renderRoleTag = () => {
+    if (userRole === 'dev') {
+      return (
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+          <ShieldCheck className="w-3 h-3" />
+          DEV
+        </span>
+      )
+    }
+    if (userRole === 'capitao') {
+      return (
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <Crown className="w-3 h-3" />
+          CAPITAO
+        </span>
+      )
+    }
+    if (userRole === 'co_capitao') {
+      return (
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          <Award className="w-3 h-3" />
+          CO-CAPITAO
+        </span>
+      )
+    }
+    return null
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-24">
+      <header className="sticky top-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+        <div className="max-w-xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            {!headerImgError ? (
+              <div className="w-9 h-9 rounded-xl overflow-hidden border border-amber-500/30 bg-slate-950 shrink-0 flex items-center justify-center">
+                <img
+                  src="/logo-ot.png"
+                  alt="OITICICA TEAM"
+                  onError={() => setHeaderImgError(true)}
+                  className="w-full h-full object-contain p-1.5"
+                />
+              </div>
+            ) : (
+              <div className="w-9 h-9 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center shrink-0">
+                <Bike className="w-5 h-5 text-amber-400" />
+              </div>
+            )}
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-sm font-bold tracking-tight text-white">
+                  OITICICA TEAM
+                </h1>
+                {renderRoleTag()}
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Ola, {profile?.nome || 'Ciclista'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={handleLogout}
+            title="Sair da conta"
+            className="text-slate-400 hover:text-red-400 p-2 rounded-xl bg-slate-950/60 border border-slate-800 transition cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-xl mx-auto px-4 pt-5">
+        {activeTab === 'rides' && (
+          <RidesTab session={session} userRole={userRole} />
+        )}
+        {activeTab === 'events' && (
+          <EventsTab session={session} userRole={userRole} />
+        )}
+        {activeTab === 'team' && userRole === 'dev' && (
+          <TeamTab session={session} userRole={userRole} />
+        )}
+      </main>
+
+      <nav className="fixed bottom-0 inset-x-0 z-20 bg-slate-900/95 backdrop-blur-md border-t border-slate-800">
+        <div className="max-w-xl mx-auto flex items-center justify-around py-2 px-2">
+          <button
+            onClick={() => setActiveTab('rides')}
+            className={`flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl transition cursor-pointer ${
+              activeTab === 'rides'
+                ? 'text-amber-400'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Bike className="w-5 h-5" />
+            <span className="text-[11px] font-semibold">Pedais</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('events')}
+            className={`flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl transition cursor-pointer ${
+              activeTab === 'events'
+                ? 'text-amber-400'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Trophy className="w-5 h-5" />
+            <span className="text-[11px] font-semibold">Provas Alvo</span>
+          </button>
+
+          {userRole === 'dev' && (
+            <button
+              onClick={() => setActiveTab('team')}
+              className={`flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl transition cursor-pointer ${
+                activeTab === 'team'
+                  ? 'text-purple-400'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <ShieldCheck className="w-5 h-5" />
+              <span className="text-[11px] font-semibold">Equipe</span>
+            </button>
+          )}
+        </div>
+      </nav>
+    </div>
+  )
+}
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\index.css ===
+@import "tailwindcss";
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\src\main.jsx ===
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\public\google522102c317fea0f3.html ===
+google-site-verification: google522102c317fea0f3.html
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\index.html ===
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google-site-verification" content="glyP9f96BZUPDCiU_fo8ydSAZ0lgrPrDogrjXLJYIc0" />
+    <link rel="icon" type="image/png" href="/logo-oiticica.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OITICICA TEAM - Agenda de Pedais e Provas de Ciclismo</title>
+    <meta name="description" content="Aplicativo oficial da equipe de ciclismo OITICICA TEAM. Confira a agenda de pedais, confirme presenca nos treinos e acompanhe as provas alvo do pelotao." />
+    <meta name="keywords" content="Oiticica Team, ciclismo, pedal, Jose da Penha, pelotao, MTB, Speed, treinos" />
+    <meta property="og:title" content="OITICICA TEAM - Ciclismo" />
+    <meta property="og:description" content="Agenda oficial de pedais, treinos e provas da OITICICA TEAM." />
+    <meta property="og:image" content="https://app-ot-kappa.vercel.app/logo-oiticica.png" />
+    <meta property="og:url" content="https://app-ot-kappa.vercel.app" />
+    <meta name="theme-color" content="#020617" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\vite.config.js ===
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'auto',
+      includeAssets: ['icon.svg', 'logo-oiticica.png', 'bg-login.png', 'logo-ot.png'],
+      workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        navigateFallbackDenylist: [/^\/api/]
+      },
+      manifest: {
+        name: 'OITICICA TEAM',
+        short_name: 'OITICICA',
+        description: 'Agenda de pedais, confirmacao de presenca e provas alvo da OITICICA TEAM',
+        theme_color: '#020617',
+        background_color: '#020617',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        icons: [
+          {
+            src: 'icon.svg',
+            sizes: '192x192 512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      }
+    })
+  ]
+})
+
+=== ARQUIVO: C:\Users\Joao Victor\Desktop\pedal-team-app\package.json ===
+{
+  "name": "pedal-team-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "lucide-react": "^1.86.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
+
