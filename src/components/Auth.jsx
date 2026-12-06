@@ -63,15 +63,15 @@ export default function Auth() {
   }
 
   return (
-    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center px-4 py-8 overflow-hidden">
+    <div className="relative min-h-screen bg-[#081028] text-slate-100 flex flex-col justify-center px-4 py-8 overflow-hidden">
       {/* Imagem de fundo com desfoque suave */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px] opacity-45 pointer-events-none"
         style={{ backgroundImage: "url('/bg-login.png')" }}
       />
-      <div className="absolute inset-0 bg-slate-950/55 pointer-events-none" />
+      <div className="absolute inset-0 bg-[#081028]/55 pointer-events-none" />
 
-      <div className="relative z-10 max-w-md w-full mx-auto bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-2xl">
+      <div className="relative z-10 max-w-md w-full mx-auto bg-[#0B1739]/90 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 shadow-2xl">
         <div className="flex flex-col items-center text-center mb-6">
           {!imgError ? (
             <div className="w-48 h-24 mb-3 flex items-center justify-center">
@@ -124,7 +124,7 @@ export default function Auth() {
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   placeholder="Ex: Joao Victor"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#081028] border border-slate-800/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
@@ -140,7 +140,7 @@ export default function Auth() {
                   value={codigoConvite}
                   onChange={(e) => setCodigoConvite(e.target.value)}
                   placeholder="Digite o codigo do pelotao"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#081028] border border-slate-800/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function Auth() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="seuemail@exemplo.com"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#081028] border border-slate-800/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
@@ -192,7 +192,7 @@ export default function Auth() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="********"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#081028] border border-slate-800/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>

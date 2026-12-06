@@ -193,7 +193,7 @@ export default function RidesTab({ session, userRole }) {
       {canManage && showForm && (
         <form
           onSubmit={handleCreateRide}
-          className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-lg"
+          className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 space-y-3.5 shadow-lg"
         >
           <h3 className="text-sm font-semibold text-amber-400">
             Agendar Novo Pedal
@@ -209,7 +209,7 @@ export default function RidesTab({ session, userRole }) {
               value={titulo}
               onChange={(e) => setTitulo(e.target.value)}
               placeholder="Ex: Treinão Z2 Pau dos Ferros / Longão Domingo"
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -223,7 +223,7 @@ export default function RidesTab({ session, userRole }) {
                 required
                 value={dataHora}
                 onChange={(e) => setDataHora(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
@@ -237,7 +237,7 @@ export default function RidesTab({ session, userRole }) {
                 value={pontoEncontro}
                 onChange={(e) => setPontoEncontro(e.target.value)}
                 placeholder="Ex: Posto Central / Praça Matriz"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function RidesTab({ session, userRole }) {
               <select
                 value={modalidade}
                 onChange={(e) => setModalidade(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
               >
                 <option value="Speed">Speed</option>
                 <option value="MTB">MTB</option>
@@ -268,7 +268,7 @@ export default function RidesTab({ session, userRole }) {
                 value={distanciaKm}
                 onChange={(e) => setDistanciaKm(e.target.value)}
                 placeholder="Ex: 85"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function RidesTab({ session, userRole }) {
               value={linkRota}
               onChange={(e) => setLinkRota(e.target.value)}
               placeholder="https://www.strava.com/routes/..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -295,7 +295,7 @@ export default function RidesTab({ session, userRole }) {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Ex: Saída pontual, ritmo controlado Z2, levar 2 caramanholas..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -316,7 +316,7 @@ export default function RidesTab({ session, userRole }) {
           <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
         </div>
       ) : rides.length === 0 ? (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+        <div className="bg-[#0B1739]/60 border border-slate-800/80 rounded-2xl p-8 text-center">
           <Bike className="w-10 h-10 text-slate-600 mx-auto mb-2" />
           <p className="text-sm text-slate-300 font-medium">
             Nenhum pedal agendado ainda
@@ -344,7 +344,7 @@ export default function RidesTab({ session, userRole }) {
             return (
               <div
                 key={ride.id}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-md"
+                className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 space-y-3.5 shadow-md"
               >
                 {/* Topo do Card */}
                 <div className="flex items-start justify-between gap-2">
@@ -390,7 +390,7 @@ export default function RidesTab({ session, userRole }) {
                 </div>
 
                 {ride.descricao && (
-                  <p className="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                  <p className="text-xs text-slate-400 bg-[#081028]/70 p-3 rounded-xl border border-slate-800/80/80">
                     {ride.descricao}
                   </p>
                 )}
@@ -422,7 +422,7 @@ export default function RidesTab({ session, userRole }) {
                       className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
                         myConfirmation === 'vou'
                           ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-emerald-500/50'
+                          : 'bg-[#081028] text-slate-300 border-slate-800/80 hover:border-emerald-500/50'
                       }`}
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -434,7 +434,7 @@ export default function RidesTab({ session, userRole }) {
                       className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
                         myConfirmation === 'talvez'
                           ? 'bg-amber-500 text-slate-950 border-amber-400'
-                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-amber-500/50'
+                          : 'bg-[#081028] text-slate-300 border-slate-800/80 hover:border-amber-500/50'
                       }`}
                     >
                       <HelpCircle className="w-3.5 h-3.5" />
@@ -446,7 +446,7 @@ export default function RidesTab({ session, userRole }) {
                       className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
                         myConfirmation === 'nao_vou'
                           ? 'bg-red-500 text-white border-red-400'
-                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-red-500/50'
+                          : 'bg-[#081028] text-slate-300 border-slate-800/80 hover:border-red-500/50'
                       }`}
                     >
                       <X className="w-3.5 h-3.5" />
@@ -466,7 +466,7 @@ export default function RidesTab({ session, userRole }) {
                 </button>
 
                 {/* Lista de Respostas */}
-                <div className="border-t border-slate-800/80 pt-3">
+                <div className="border-t border-slate-800/80/80 pt-3">
                   <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2 flex-wrap">
                     <Users className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span>

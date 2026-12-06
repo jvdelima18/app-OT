@@ -110,7 +110,7 @@ export default function TeamTab({ session, userRole }) {
       </div>
 
       {/* Resumo de permissões */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1.5">
+      <div className="bg-[#0B1739]/80 border border-slate-800/80 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1.5">
         <p className="font-semibold text-amber-400">Níveis de acesso da OITICICA TEAM:</p>
         <p>• <strong className="text-white">Capitão / Co-capitão:</strong> Podem publicar e apagar Pedais e Provas Alvo.</p>
         <p>• <strong className="text-white">Membro:</strong> Visualiza a agenda e confirma presença nos eventos.</p>
@@ -124,7 +124,7 @@ export default function TeamTab({ session, userRole }) {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Buscar ciclista pelo nome..."
-          className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+          className="w-full bg-[#0B1739] border border-slate-800/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
         />
       </div>
 
@@ -134,7 +134,7 @@ export default function TeamTab({ session, userRole }) {
           <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
         </div>
       ) : filteredMembers.length === 0 ? (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+        <div className="bg-[#0B1739]/60 border border-slate-800/80 rounded-2xl p-8 text-center">
           <Users className="w-10 h-10 text-slate-600 mx-auto mb-2" />
           <p className="text-sm text-slate-300 font-medium">
             Nenhum ciclista encontrado
@@ -148,7 +148,7 @@ export default function TeamTab({ session, userRole }) {
             return (
               <div
                 key={member.id}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -171,7 +171,7 @@ export default function TeamTab({ session, userRole }) {
                       value={member.role || 'membro'}
                       disabled={updatingId === member.id}
                       onChange={(e) => handleRoleChange(member.id, e.target.value)}
-                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                      className="bg-[#081028] border border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-amber-500 cursor-pointer"
                     >
                       <option value="membro">Membro (Padrão)</option>
                       <option value="co_capitao">Co-capitão (Liderança)</option>

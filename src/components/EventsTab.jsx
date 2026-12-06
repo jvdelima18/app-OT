@@ -182,7 +182,7 @@ export default function EventsTab({ session, userRole }) {
       {canManage && showForm && (
         <form
           onSubmit={handleCreateEvent}
-          className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-lg"
+          className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 space-y-3.5 shadow-lg"
         >
           <h3 className="text-sm font-semibold text-amber-400">
             Cadastrar Evento / Prova Alvo
@@ -198,7 +198,7 @@ export default function EventsTab({ session, userRole }) {
               value={nomeEvento}
               onChange={(e) => setNomeEvento(e.target.value)}
               placeholder="Ex: Desafio MTB Serra de Martins / Copa Alto Oeste"
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -212,7 +212,7 @@ export default function EventsTab({ session, userRole }) {
                 required
                 value={dataEvento}
                 onChange={(e) => setDataEvento(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
@@ -226,7 +226,7 @@ export default function EventsTab({ session, userRole }) {
                 value={cidade}
                 onChange={(e) => setCidade(e.target.value)}
                 placeholder="Ex: Pau dos Ferros - RN"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
@@ -240,7 +240,7 @@ export default function EventsTab({ session, userRole }) {
               value={linkInscricao}
               onChange={(e) => setLinkInscricao(e.target.value)}
               placeholder="https://..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -253,7 +253,7 @@ export default function EventsTab({ session, userRole }) {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Ex: Percurso Pró 75km e Sport 45km. 1º lote até dia 15..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -274,7 +274,7 @@ export default function EventsTab({ session, userRole }) {
           <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
         </div>
       ) : events.length === 0 ? (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+        <div className="bg-[#0B1739]/60 border border-slate-800/80 rounded-2xl p-8 text-center">
           <Trophy className="w-10 h-10 text-slate-600 mx-auto mb-2" />
           <p className="text-sm text-slate-300 font-medium">
             Nenhuma prova alvo cadastrada
@@ -302,7 +302,7 @@ export default function EventsTab({ session, userRole }) {
             return (
               <div
                 key={ev.id}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-md"
+                className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 space-y-3.5 shadow-md"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -337,7 +337,7 @@ export default function EventsTab({ session, userRole }) {
                 </div>
 
                 {ev.descricao && (
-                  <p className="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                  <p className="text-xs text-slate-400 bg-[#081028]/70 p-3 rounded-xl border border-slate-800/80/80">
                     {ev.descricao}
                   </p>
                 )}
@@ -365,7 +365,7 @@ export default function EventsTab({ session, userRole }) {
                       className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
                         myStatus === 'inscrito'
                           ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-emerald-500/50'
+                          : 'bg-[#081028] text-slate-300 border-slate-800/80 hover:border-emerald-500/50'
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -377,7 +377,7 @@ export default function EventsTab({ session, userRole }) {
                       className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
                         myStatus === 'tenho_interesse'
                           ? 'bg-amber-500 text-slate-950 border-amber-400'
-                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-amber-500/50'
+                          : 'bg-[#081028] text-slate-300 border-slate-800/80 hover:border-amber-500/50'
                       }`}
                     >
                       <Star className="w-3.5 h-3.5" />
@@ -389,7 +389,7 @@ export default function EventsTab({ session, userRole }) {
                       className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
                         myStatus === 'nao_vou'
                           ? 'bg-red-500 text-white border-red-400'
-                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-red-500/50'
+                          : 'bg-[#081028] text-slate-300 border-slate-800/80 hover:border-red-500/50'
                       }`}
                     >
                       <X className="w-3.5 h-3.5" />
@@ -409,7 +409,7 @@ export default function EventsTab({ session, userRole }) {
                 </button>
 
                 {/* Lista da Equipe */}
-                <div className="border-t border-slate-800/80 pt-3">
+                <div className="border-t border-slate-800/80/80 pt-3">
                   <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2 flex-wrap">
                     <Users className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span>

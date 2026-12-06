@@ -224,7 +224,7 @@ export default function RankingTab({ session, userRole }) {
         )}
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0">
@@ -259,19 +259,19 @@ export default function RankingTab({ session, userRole }) {
         </div>
 
         {canManage && showSeasonForm && (
-          <form onSubmit={handleSaveSeason} className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3 pt-3">
+          <form onSubmit={handleSaveSeason} className="bg-[#081028] border border-slate-800/80 rounded-xl p-3.5 space-y-3 pt-3">
             <div>
               <label className="block text-[11px] text-slate-400 mb-1">Nome da Edicao *</label>
-              <input type="text" required value={seasonNome} onChange={(e) => setSeasonNome(e.target.value)} placeholder="Ex: Bolao de Altimetria - Dezembro" className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+              <input type="text" required value={seasonNome} onChange={(e) => setSeasonNome(e.target.value)} placeholder="Ex: Bolao de Altimetria - Dezembro" className="w-full bg-[#0B1739] border border-slate-800/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">Comeca em *</label>
-                <input type="date" required value={seasonInicio} onChange={(e) => setSeasonInicio(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+                <input type="date" required value={seasonInicio} onChange={(e) => setSeasonInicio(e.target.value)} className="w-full bg-[#0B1739] border border-slate-800/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
               </div>
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">Termina em *</label>
-                <input type="date" required value={seasonFim} onChange={(e) => setSeasonFim(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+                <input type="date" required value={seasonFim} onChange={(e) => setSeasonFim(e.target.value)} className="w-full bg-[#0B1739] border border-slate-800/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -309,7 +309,7 @@ export default function RankingTab({ session, userRole }) {
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmitStrava} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <form onSubmit={handleSubmitStrava} className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-white flex items-center gap-1.5">
               <Flame className="w-4 h-4 text-orange-400" /> Registrar Treino via Strava
@@ -319,10 +319,10 @@ export default function RankingTab({ session, userRole }) {
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <div className="relative sm:col-span-7">
               <LinkIcon className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input type="url" required disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} value={stravaUrl} onChange={(e) => setStravaUrl(e.target.value)} placeholder={seasonStatus.state === 'ended' ? 'Bolao encerrado' : 'Link da atividade do Strava...'} className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50" />
+              <input type="url" required disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} value={stravaUrl} onChange={(e) => setStravaUrl(e.target.value)} placeholder={seasonStatus.state === 'ended' ? 'Bolao encerrado' : 'Link da atividade do Strava...'} className="w-full bg-[#081028] border border-slate-800/80 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50" />
             </div>
             <div className="relative sm:col-span-2">
-              <input type="number" min="1" max="20000" required disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} value={elevationInput} onChange={(e) => setElevationInput(e.target.value)} placeholder="Elev (m)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50" />
+              <input type="number" min="1" max="20000" required disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} value={elevationInput} onChange={(e) => setElevationInput(e.target.value)} placeholder="Elev (m)" className="w-full bg-[#081028] border border-slate-800/80 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50" />
             </div>
             <button type="submit" disabled={submittingLog || seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} className="sm:col-span-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
               {submittingLog ? <><Loader2 className="w-4 h-4 animate-spin" /> Salvando...</> : `Lancar (${formatPoints(previewPoints)} pts)`}
@@ -332,8 +332,8 @@ export default function RankingTab({ session, userRole }) {
         </form>
       )}
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-800">
+      <section className="bg-[#0B1739] border border-slate-800/80 rounded-2xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-800/80">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <Trophy className="w-4 h-4 text-amber-400" /> Ranking Atual ({rankingList.length})
           </h3>
@@ -365,14 +365,14 @@ export default function RankingTab({ session, userRole }) {
         )}
       </section>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-800">
+      <section className="bg-[#0B1739] border border-slate-800/80 rounded-2xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-800/80">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <Award className="w-4 h-4 text-sky-400" /> Tabela Proporcional (0,2 pt / metro)
           </h3>
         </div>
         <div className="divide-y divide-slate-800/70">
-          <div className="px-4 py-2 bg-slate-950/60 flex items-center justify-between text-[11px] font-bold text-slate-400">
+          <div className="px-4 py-2 bg-[#081028]/60 flex items-center justify-between text-[11px] font-bold text-slate-400">
             <span>Elevacao acumulada</span><span>Pontuacao equivalente</span>
           </div>
           {ELEVATION_TABLE.map((row) => (
@@ -384,7 +384,7 @@ export default function RankingTab({ session, userRole }) {
         </div>
       </section>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <section className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-4 space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Ultimas Atividades Validadas ({logs.length})</h3>
         {logs.length === 0 ? (
           <p className="text-xs text-slate-400 text-center py-3">Nenhuma atividade lancada ainda.</p>
@@ -395,7 +395,7 @@ export default function RankingTab({ session, userRole }) {
               const elevacao = Number(log.elevacao_m || 0)
               const dataFormatada = new Date(log.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
               return (
-                <div key={log.id} className="bg-slate-950/60 border border-slate-800/70 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div key={log.id} className="bg-[#081028]/60 border border-slate-800/80/70 rounded-xl p-3 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-xs text-white font-semibold truncate">{ciclista} <span className="text-slate-400 font-normal">acumulou</span> <span className="text-amber-300">{elevacao.toLocaleString('pt-BR')} m</span></p>
                     <p className="text-[11px] text-slate-400 truncate mt-0.5">"{log.activity_title}" • {dataFormatada}</p>
@@ -403,7 +403,7 @@ export default function RankingTab({ session, userRole }) {
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs font-bold text-emerald-400">+{formatPoints(log.pontos_ganhos)}</span>
                     {isSafeHttpUrl(log.strava_url) && (
-                      <a href={log.strava_url} target="_blank" rel="noopener noreferrer" title="Conferir no Strava" className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-orange-400 hover:text-orange-300">
+                      <a href={log.strava_url} target="_blank" rel="noopener noreferrer" title="Conferir no Strava" className="p-1.5 rounded-lg bg-[#0B1739] border border-slate-800/80 text-orange-400 hover:text-orange-300">
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     )}
