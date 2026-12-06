@@ -13,7 +13,9 @@ import {
   Link as LinkIcon,
   Award,
   UserPlus,
-  Flame
+  Flame,
+  Calendar,
+  Settings2
 } from 'lucide-react'
 
 function isSafeHttpUrl(url) {
@@ -26,7 +28,14 @@ function isSafeHttpUrl(url) {
   }
 }
 
+function formatDateBr(isoDate) {
+  if (!isoDate) return ''
+  const [y, m, d] = isoDate.split('-')
+  return `${d}/${m}/${y}`
+}
+
 export default function RankingTab({ session, userRole }) {
+  const [season, setSeason] = useState(null)
   const [climbs, setClimbs] = useState([])
   const [participants, setParticipants] = useState([])
   const [logs, setLogs] = useState([])
@@ -37,6 +46,12 @@ export default function RankingTab({ session, userRole }) {
   const [stravaUrl, setStravaUrl] = useState('')
   const [submittingLog, setSubmittingLog] = useState(false)
   const [feedback, setFeedback] = useState({ type: '', text: '' })
+
+  const [showSeasonForm, setShowSeasonForm] = useState(false)
+  const [seasonNome, setSeasonNome] = useState('')
+  const [seasonInicio, setSeasonInicio] = useState('')
+  const [seasonFim, setSeasonFim] = useState('')
+  const [savingSeason, setSavingSeason] = useState(false)
 
   const [showAddClimb, setShowAddClimb] = useState(false)
   const [climbNome, setClimbNome] = useState('')
@@ -50,16 +65,39 @@ export default function RankingTab({ session, userRole }) {
 
   const fetchAllData = async () => {
     setLoading(true)
-    const [climbsRes, partRes, logsRes, profRes] = await Promise.all([
+    const [seasonRes, climbsRes, partRes, logsRes, profRes] = await Promise.all([
+      supabase
+        .from('challenge_seasons')
+        .select('*')
+        .eq('ativa', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
       supabase.from('challenge_climbs').select('*').order('pontos', { ascending: false }),
       supabase.from('challenge_participants').select('*').order('joined_at', { ascending: true }),
       supabase.from('challenge_logs').select('*').order('created_at', { ascending: false }),
       supabase.from('profiles').select('id, nome')
     ])
 
+    const currentSeason = !seasonRes.error ? seasonRes.data : null
+    setSeason(currentSeason)
+
+    if (currentSeason) {
+      setSeasonNome(currentSeason.nome)
+      setSeasonInicio(currentSeason.data_inicio)
+      setSeasonFim(currentSeason.data_fim)
+    }
+
     if (!climbsRes.error && climbsRes.data) setClimbs(climbsRes.data)
     if (!partRes.error && partRes.data) setParticipants(partRes.data)
-    if (!logsRes.error && logsRes.data) setLogs(logsRes.data)
+
+    if (!logsRes.error && logsRes.data) {
+      if (currentSeason) {
+        setLogs(logsRes.data.filter((l) => !l.season_id || l.season_id === currentSeason.id))
+      } else {
+        setLogs(logsRes.data)
+      }
+    }
 
     if (!profRes.error && profRes.data) {
       const map = {}
@@ -74,6 +112,28 @@ export default function RankingTab({ session, userRole }) {
   useEffect(() => {
     fetchAllData()
   }, [])
+
+  const seasonStatus = useMemo(() => {
+    if (!season) return { state: 'none', label: 'Sem prazo definido', daysLeft: 0 }
+
+    const nowBrt = new Date(Date.now() - 3 * 60 * 60 * 1000)
+    const todayStr = nowBrt.toISOString().slice(0, 10)
+
+    if (todayStr < season.data_inicio) {
+      return { state: 'upcoming', label: 'Em breve', daysLeft: 0 }
+    }
+    if (todayStr > season.data_fim) {
+      return { state: 'ended', label: 'Encerrado', daysLeft: 0 }
+    }
+
+    const diffMs = new Date(season.data_fim + 'T23:59:59') - new Date(todayStr + 'T00:00:00')
+    const daysLeft = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)))
+    return {
+      state: 'active',
+      label: daysLeft === 1 ? 'Ultimo dia!' : `Faltam ${daysLeft} dias`,
+      daysLeft
+    }
+  }, [season])
 
   const isJoined = useMemo(
     () => participants.some((p) => p.user_id === currentUserId),
@@ -120,6 +180,72 @@ export default function RankingTab({ session, userRole }) {
       return new Date(a.joined_at) - new Date(b.joined_at)
     })
   }, [participants, logs, profilesMap])
+
+  const handleSaveSeason = async (e) => {
+    e.preventDefault()
+    if (!canManage) return
+
+    if (seasonFim < seasonInicio) {
+      setFeedback({ type: 'error', text: 'A data de termino nao pode ser anterior a data de inicio.' })
+      return
+    }
+
+    setSavingSeason(true)
+    setFeedback({ type: '', text: '' })
+
+    let error
+    if (season?.id) {
+      const res = await supabase
+        .from('challenge_seasons')
+        .update({
+          nome: seasonNome.trim(),
+          data_inicio: seasonInicio,
+          data_fim: seasonFim
+        })
+        .eq('id', season.id)
+      error = res.error
+    } else {
+      const res = await supabase
+        .from('challenge_seasons')
+        .insert({
+          nome: seasonNome.trim(),
+          data_inicio: seasonInicio,
+          data_fim: seasonFim,
+          ativa: true,
+          created_by: currentUserId
+        })
+      error = res.error
+    }
+
+    setSavingSeason(false)
+    if (error) {
+      setFeedback({ type: 'error', text: 'Erro ao salvar duracao: ' + error.message })
+    } else {
+      setShowSeasonForm(false)
+      setFeedback({ type: 'success', text: 'Periodo do Bolao atualizado com sucesso!' })
+      fetchAllData()
+    }
+  }
+
+  const handleStartNewSeason = async () => {
+    if (!canManage) return
+    if (!window.confirm('Deseja encerrar o bolao atual e zerar o ranking para uma nova edicao?')) return
+
+    setSavingSeason(true)
+    if (season?.id) {
+      await supabase
+        .from('challenge_seasons')
+        .update({ ativa: false })
+        .eq('id', season.id)
+    }
+    setSeason(null)
+    setSeasonNome('')
+    setSeasonInicio('')
+    setSeasonFim('')
+    setShowSeasonForm(true)
+    setSavingSeason(false)
+    setFeedback({ type: 'success', text: 'Edicao anterior encerrada. Preencha as datas da nova edicao!' })
+  }
 
   const handleJoinChallenge = async () => {
     if (!currentUserId) return
@@ -230,13 +356,20 @@ export default function RankingTab({ session, userRole }) {
       return `${medal} *${item.nome}* — *${item.pontos} pts* (${item.subidas} ${item.subidas === 1 ? 'subida' : 'subidas'})`
     })
 
+    const periodoTexto = season
+      ? `📅 Periodo: ${formatDateBr(season.data_inicio)} ate ${formatDateBr(season.data_fim)} (${seasonStatus.label})`
+      : ''
+
     const texto = [
-      '🏔️ *BOLÃO DAS SERRAS — OITICICA TEAM* 🚴‍♂️',
+      `🏔️ *${season ? season.nome.toUpperCase() : 'BOLAO DAS SERRAS'} — OITICICA TEAM* 🚴‍♂️`,
+      periodoTexto,
       '',
       ...linhas,
       '',
       `📲 Lance seu link do Strava no app: ${window.location.origin}`
-    ].join('\n')
+    ]
+      .filter(Boolean)
+      .join('\n')
 
     window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer')
   }
@@ -256,7 +389,7 @@ export default function RankingTab({ session, userRole }) {
         <div>
           <h2 className="text-base font-bold text-white flex items-center gap-2">
             <Mountain className="w-5 h-5 text-amber-400" />
-            Bolao das Serras
+            {season ? season.nome : 'Bolao das Serras'}
           </h2>
           <p className="text-xs text-slate-400">
             Suba as serras ranqueadas, cole o link do Strava e pontue automatico
@@ -271,6 +404,126 @@ export default function RankingTab({ session, userRole }) {
             <Share2 className="w-3.5 h-3.5" />
             Placar
           </button>
+        )}
+      </div>
+
+      {/* Card de Duração do Bolão (Início e Término) */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0">
+              <Calendar className="w-4 h-4 text-sky-400" />
+            </div>
+            <div>
+              {season ? (
+                <>
+                  <p className="text-xs font-bold text-white">
+                    {formatDateBr(season.data_inicio)} ate {formatDateBr(season.data_fim)}
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Duracao oficial da competicao
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-bold text-amber-300">Periodo ainda nao definido</p>
+                  <p className="text-[11px] text-slate-400">
+                    A lideranca precisa definir as datas de inicio e fim
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {season && (
+              <span
+                className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                  seasonStatus.state === 'active'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : seasonStatus.state === 'upcoming'
+                    ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                    : 'bg-red-500/15 text-red-300 border-red-500/30'
+                }`}
+              >
+                {seasonStatus.label}
+              </span>
+            )}
+
+            {canManage && (
+              <button
+                onClick={() => setShowSeasonForm(!showSeasonForm)}
+                title="Configurar datas do bolao"
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+              >
+                <Settings2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {canManage && showSeasonForm && (
+          <form
+            onSubmit={handleSaveSeason}
+            className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3 pt-3"
+          >
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1">Nome da Edicao *</label>
+              <input
+                type="text"
+                required
+                value={seasonNome}
+                onChange={(e) => setSeasonNome(e.target.value)}
+                placeholder="Ex: 1º Bolao das Serras - Dezembro"
+                className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Comeca em *</label>
+                <input
+                  type="date"
+                  required
+                  value={seasonInicio}
+                  onChange={(e) => setSeasonInicio(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Termina em *</label>
+                <input
+                  type="date"
+                  required
+                  value={seasonFim}
+                  onChange={(e) => setSeasonFim(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="submit"
+                disabled={savingSeason}
+                className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs py-2 rounded-lg transition cursor-pointer"
+              >
+                {savingSeason ? 'Salvando...' : 'Salvar Datas do Bolao'}
+              </button>
+
+              {season && (
+                <button
+                  type="button"
+                  onClick={handleStartNewSeason}
+                  disabled={savingSeason}
+                  className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-slate-700 text-xs font-semibold transition cursor-pointer"
+                >
+                  Nova Edicao (Zerar)
+                </button>
+              )}
+            </div>
+          </form>
         )}
       </div>
 
@@ -332,15 +585,20 @@ export default function RankingTab({ session, userRole }) {
               <input
                 type="url"
                 required
+                disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'}
                 value={stravaUrl}
                 onChange={(e) => setStravaUrl(e.target.value)}
-                placeholder="Cole o link da atividade (https://www.strava.com/activities/...)"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                placeholder={
+                  seasonStatus.state === 'ended'
+                    ? 'Bolao encerrado para novos lancamentos'
+                    : 'Cole o link da atividade (https://www.strava.com/activities/...)'
+                }
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50"
               />
             </div>
             <button
               type="submit"
-              disabled={submittingLog}
+              disabled={submittingLog || seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'}
               className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
             >
               {submittingLog ? (
