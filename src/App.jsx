@@ -260,27 +260,18 @@ export default function App() {
       <div className="px-5 pt-6 pb-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           {!headerImgError ? (
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#CB3CFF] to-[#00C2FF] p-[1.5px] shrink-0 shadow-lg shadow-[#CB3CFF]/20">
-              <div className="w-full h-full bg-[#0B1739] rounded-[10px] flex items-center justify-center overflow-hidden">
-                <img
-                  src="/logo-ot.png"
-                  alt="OITICICA TEAM"
-                  onError={() => setHeaderImgError(true)}
-                  className="w-full h-full object-contain p-1.5"
-                />
-              </div>
-            </div>
+            <img
+              src="/logo-ot.png"
+              alt="OITICICA TEAM"
+              onError={() => setHeaderImgError(true)}
+              className="w-10 h-10 object-contain shrink-0"
+            />
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#CB3CFF] to-[#00C2FF] flex items-center justify-center shrink-0 shadow-lg shadow-[#CB3CFF]/25">
-              <Bike className="w-5 h-5 text-white" />
-            </div>
+            <Bike className="w-7 h-7 text-[#CB3CFF] shrink-0" />
           )}
-          <div>
-            <h1 className="text-sm font-extrabold tracking-wide text-white leading-tight">
-              OITICICA TEAM
-            </h1>
-            <p className="text-[11px] text-slate-400">Pelotao & Performance</p>
-          </div>
+          <h1 className="text-sm font-extrabold tracking-wide text-white leading-tight">
+            OITICICA TEAM
+          </h1>
         </div>
 
         <button
