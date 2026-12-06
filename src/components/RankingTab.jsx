@@ -6,14 +6,30 @@ import {
 } from 'lucide-react'
 
 const ELEVATION_TABLE = [
-  { meters: '50 m', points: 10 }, { meters: '100 m', points: 20 },
-  { meters: '150 m', points: 30 }, { meters: '200 m', points: 40 },
-  { meters: '250 m', points: 50 }, { meters: '300 m', points: 60 },
-  { meters: '350 m', points: 70 }, { meters: '400 m', points: 80 },
-  { meters: '450 m', points: 90 }, { meters: '500 m', points: 100 },
-  { meters: '600 m', points: 120 }, { meters: '700 m', points: 140 },
-  { meters: '800 m', points: 160 }, { meters: '1.000 m', points: 200 }
+  { meters: '1 m (2%)', points: '0,2 ponto' },
+  { meters: '5 m (10%)', points: '1 ponto' },
+  { meters: '10 m (20%)', points: '2 pontos' },
+  { meters: '15 m (30%)', points: '3 pontos' },
+  { meters: '20 m (40%)', points: '4 pontos' },
+  { meters: '25 m (50%)', points: '5 pontos' },
+  { meters: '30 m (60%)', points: '6 pontos' },
+  { meters: '35 m (70%)', points: '7 pontos' },
+  { meters: '40 m (80%)', points: '8 pontos' },
+  { meters: '45 m (90%)', points: '9 pontos' },
+  { meters: '50 m (100%)', points: '10 pontos' },
+  { meters: '100 m', points: '20 pontos' },
+  { meters: '250 m', points: '50 pontos' },
+  { meters: '500 m', points: '100 pontos' },
+  { meters: '637 m (exemplo)', points: '127,4 pontos' },
+  { meters: '1.000 m', points: '200 pontos' }
 ]
+
+function formatPoints(val) {
+  const num = Number(val || 0)
+  return Number.isInteger(num)
+    ? num.toLocaleString('pt-BR')
+    : num.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
 
 function isSafeHttpUrl(url) {
   if (!url) return false
@@ -99,7 +115,7 @@ export default function RankingTab({ session, userRole }) {
       if (!stats[log.user_id]) {
         stats[log.user_id] = { user_id: log.user_id, nome: profilesMap[log.user_id] || 'Ciclista', pontos: 0, elevacaoTotal: 0, treinos: 0, joined_at: log.created_at }
       }
-      stats[log.user_id].pontos += Number(log.pontos_ganhos || 0)
+      stats[log.user_id].pontos = Number((stats[log.user_id].pontos + Number(log.pontos_ganhos || 0)).toFixed(1))
       stats[log.user_id].elevacaoTotal += Number(log.elevacao_m || 0)
       stats[log.user_id].treinos += 1
     })
@@ -156,7 +172,7 @@ export default function RankingTab({ session, userRole }) {
       else if (data?.success) {
         setStravaUrl('')
         setElevationInput('')
-        setFeedback({ type: 'success', text: `Treino validado! ${data.elevation} m acumulados (+${data.points} pts) — "${data.activity_title}"` })
+        setFeedback({ type: 'success', text: `Treino validado! ${data.elevation} m acumulados (+${formatPoints(data.points)} pts) — "${data.activity_title}"` })
         fetchAllData()
       }
     } catch (err) { setFeedback({ type: 'error', text: err.message || 'Erro de conexao ao validar treino.' }) }
@@ -173,14 +189,14 @@ export default function RankingTab({ session, userRole }) {
     if (rankingList.length === 0) return
     const linhas = rankingList.slice(0, 15).map((item, idx) => {
       const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}º`
-      return `${medal} *${item.nome}* — *${item.pontos} pts* (${item.elevacaoTotal.toLocaleString('pt-BR')} m)`
+      return `${medal} *${item.nome}* — *${formatPoints(item.pontos)} pts* (${item.elevacaoTotal.toLocaleString('pt-BR')} m)`
     })
     const periodoTexto = season ? `📅 Periodo: ${formatDateBr(season.data_inicio)} ate ${formatDateBr(season.data_fim)} (${seasonStatus.label})` : ''
     const texto = [`🏔️ *${season ? season.nome.toUpperCase() : 'BOLAO DE ALTIMETRIA'} — OITICICA TEAM* 🚴‍♂️`, periodoTexto, '', ...linhas, '', `📲 Lance seu link do Strava no app: ${window.location.origin}`].filter(Boolean).join('\n')
     window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer')
   }
 
-  const previewPoints = Math.floor(Number(elevationInput || 0) / 50) * 10
+  const previewPoints = Number((Number(elevationInput || 0) / 5).toFixed(1))
 
   if (loading) {
     return (
@@ -199,7 +215,7 @@ export default function RankingTab({ session, userRole }) {
             <Mountain className="w-5 h-5 text-amber-400" />
             {season ? season.nome : 'Bolao de Altimetria'}
           </h2>
-          <p className="text-xs text-slate-400">10 pontos a cada 50 m de elevacao acumulada no Strava</p>
+          <p className="text-xs text-slate-400">0,2 ponto por metro acumulado (50 m = 10 pts)</p>
         </div>
         {rankingList.length > 0 && (
           <button onClick={handleShareWhatsApp} className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
@@ -306,13 +322,13 @@ export default function RankingTab({ session, userRole }) {
               <input type="url" required disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} value={stravaUrl} onChange={(e) => setStravaUrl(e.target.value)} placeholder={seasonStatus.state === 'ended' ? 'Bolao encerrado' : 'Link da atividade do Strava...'} className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50" />
             </div>
             <div className="relative sm:col-span-2">
-              <input type="number" min="50" max="20000" required disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} value={elevationInput} onChange={(e) => setElevationInput(e.target.value)} placeholder="Elev (m)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50" />
+              <input type="number" min="1" max="20000" required disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} value={elevationInput} onChange={(e) => setElevationInput(e.target.value)} placeholder="Elev (m)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50" />
             </div>
             <button type="submit" disabled={submittingLog || seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'} className="sm:col-span-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
-              {submittingLog ? <><Loader2 className="w-4 h-4 animate-spin" /> Salvando...</> : `Lancar (${previewPoints} pts)`}
+              {submittingLog ? <><Loader2 className="w-4 h-4 animate-spin" /> Salvando...</> : `Lancar (${formatPoints(previewPoints)} pts)`}
             </button>
           </div>
-          <p className="text-[11px] text-slate-400">Cole o link do Strava como comprovante e informe a elevacao acumulada em metros (minimo 50 m).</p>
+          <p className="text-[11px] text-slate-400">Cole o link do Strava como comprovante e informe a elevacao acumulada exata em metros (0,2 pt por metro).</p>
         </form>
       )}
 
@@ -339,7 +355,7 @@ export default function RankingTab({ session, userRole }) {
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-2">
-                    <span className="text-sm font-extrabold text-amber-400">{item.pontos}</span>
+                    <span className="text-sm font-extrabold text-amber-400">{formatPoints(item.pontos)}</span>
                     <span className="text-[10px] text-slate-400 ml-1">pts</span>
                   </div>
                 </div>
@@ -352,17 +368,17 @@ export default function RankingTab({ session, userRole }) {
       <section className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-800">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <Award className="w-4 h-4 text-sky-400" /> Tabela de Pontuacao (10 pts / 50 m)
+            <Award className="w-4 h-4 text-sky-400" /> Tabela Proporcional (0,2 pt / metro)
           </h3>
         </div>
         <div className="divide-y divide-slate-800/70">
           <div className="px-4 py-2 bg-slate-950/60 flex items-center justify-between text-[11px] font-bold text-slate-400">
-            <span>Elevacao acumulada</span><span>Pontuacao</span>
+            <span>Elevacao acumulada</span><span>Pontuacao equivalente</span>
           </div>
           {ELEVATION_TABLE.map((row) => (
             <div key={row.meters} className="px-4 py-2.5 flex items-center justify-between text-xs">
               <span className="font-semibold text-white">{row.meters}</span>
-              <span className="font-bold text-emerald-400">{row.points} pontos</span>
+              <span className="font-bold text-emerald-400">{row.points}</span>
             </div>
           ))}
         </div>
@@ -385,7 +401,7 @@ export default function RankingTab({ session, userRole }) {
                     <p className="text-[11px] text-slate-400 truncate mt-0.5">"{log.activity_title}" • {dataFormatada}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs font-bold text-emerald-400">+{log.pontos_ganhos}</span>
+                    <span className="text-xs font-bold text-emerald-400">+{formatPoints(log.pontos_ganhos)}</span>
                     {isSafeHttpUrl(log.strava_url) && (
                       <a href={log.strava_url} target="_blank" rel="noopener noreferrer" title="Conferir no Strava" className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-orange-400 hover:text-orange-300">
                         <ExternalLink className="w-3.5 h-3.5" />
