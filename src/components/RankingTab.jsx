@@ -37,6 +37,7 @@ export default function RankingTab({ session, userRole }) {
   const [loading, setLoading] = useState(true)
   const [joining, setJoining] = useState(false)
   const [stravaUrl, setStravaUrl] = useState('')
+  const [elevationInput, setElevationInput] = useState('')
   const [submittingLog, setSubmittingLog] = useState(false)
   const [feedback, setFeedback] = useState({ type: '', text: '' })
   const [showSeasonForm, setShowSeasonForm] = useState(false)
@@ -144,7 +145,7 @@ export default function RankingTab({ session, userRole }) {
     if (!stravaUrl.trim()) return
     setSubmittingLog(true); setFeedback({ type: '', text: '' })
     try {
-      const { data, error } = await supabase.functions.invoke('submit-strava-climb', { body: { strava_url: stravaUrl.trim() } })
+      const { data, error } = await supabase.functions.invoke('submit-strava-climb', { body: { strava_url: stravaUrl.trim(), elevation_m: Number(elevationInput || 0) } })
       if (error) {
         let msg = error.message || 'Nao foi possivel validar o link do Strava.'
         try { const cb = await error.context?.json?.(); if (cb?.error) msg = cb.error } catch {}
@@ -152,6 +153,7 @@ export default function RankingTab({ session, userRole }) {
       } else if (data?.error) setFeedback({ type: 'error', text: data.error })
       else if (data?.success) {
         setStravaUrl('')
+        setElevationInput('')
         setFeedback({ type: 'success', text: `Treino validado! ${data.elevation} m acumulados (+${data.points} pts) — "${data.activity_title}"` })
         fetchAllData()
       }
@@ -251,40 +253,40 @@ export default function RankingTab({ session, userRole }) {
                 <input type="date" required value={seasonFim} onChange={(e) => setSeasonFim(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <button type="submit" disabled={savingSeason} className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs py-2 rounded-lg transition cursor-pointer">
-                {savingSeason ? 'Salvando...' : 'Salvar Datas do Bolao'}
-              </button>
-              {season && (
-                <button type="button" onClick={handleStartNewSeason} disabled={savingSeason} className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-slate-700 text-xs font-semibold transition cursor-pointer">
-                  Nova Edicao (Zerar)
-                </button>
-              )}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div className="relative sm:col-span-7">
+              <LinkIcon className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="url"
+                required
+                disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'}
+                value={stravaUrl}
+                onChange={(e) => setStravaUrl(e.target.value)}
+                placeholder={seasonStatus.state === 'ended' ? 'Bolao encerrado' : 'Link da atividade do Strava...'}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50"
+              />
             </div>
-          </form>
-        )}
-      </div>
-
-      {feedback.text && (
-        <div className={`p-3 rounded-xl text-xs border flex items-start gap-2 ${feedback.type === 'error' ? 'bg-red-500/10 border-red-500/30 text-red-300' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'}`}>
-          {feedback.type === 'error' ? <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> : <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />}
-          <span>{feedback.text}</span>
-        </div>
-      )}
-
-      {!isJoined ? (
-        <div className="bg-gradient-to-br from-amber-500/15 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-5 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mx-auto">
-            <Trophy className="w-6 h-6 text-amber-400" />
+            <div className="relative sm:col-span-2">
+              <input
+                type="number"
+                min="50"
+                max="20000"
+                required
+                disabled={seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'}
+                value={elevationInput}
+                onChange={(e) => setElevationInput(e.target.value)}
+                placeholder="Elev (m)"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={submittingLog || seasonStatus.state === 'ended' || seasonStatus.state === 'upcoming'}
+              className="sm:col-span-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              {submittingLog ? <><Loader2 className="w-4 h-4 animate-spin" /> Salvando...</> : `Lancar (${Math.floor(Number(elevationInput || 0) / 50) * 10} pts)`}
+            </button>
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-white">Entre na disputa do pelotao!</h3>
-            <p className="text-xs text-slate-400 mt-1">Clique abaixo para colocar seu nome no ranking e pontuar a altimetria dos seus pedais.</p>
-          </div>
-          <button onClick={handleJoinChallenge} disabled={joining} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs px-5 py-3 rounded-xl transition cursor-pointer">
-            {joining ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />} Participar do Bolao
-          </button>
-        </div>
       ) : (
         <form onSubmit={handleSubmitStrava} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
