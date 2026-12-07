@@ -30,13 +30,13 @@ export default function TeamTab({ session, userRole }) {
   }
 
   useEffect(() => {
-    if (userRole === 'dev') {
+    if (['dev', 'capitao', 'co_capitao'].includes(userRole)) {
       fetchMembers()
     }
   }, [userRole])
 
   const handleRoleChange = async (memberId, newRole) => {
-    if (userRole !== 'dev' || memberId === session.user.id) return
+    if (!['dev', 'capitao', 'co_capitao'].includes(userRole) || memberId === session.user.id) return
     setUpdatingId(memberId)
 
     const { error } = await supabase
@@ -88,7 +88,7 @@ export default function TeamTab({ session, userRole }) {
     }
   }
 
-  if (userRole !== 'dev') {
+  if (!['dev', 'capitao', 'co_capitao'].includes(userRole)) {
     return null
   }
 
@@ -105,7 +105,7 @@ export default function TeamTab({ session, userRole }) {
           <h2 className="text-lg font-bold text-white">Gestão da Equipe</h2>
         </div>
         <p className="text-xs text-slate-400 mt-0.5">
-          Painel exclusivo do Desenvolvedor: defina quem pode criar pedais e provas alvo
+          Painel da Liderança: defina os cargos dos ciclistas da OITICICA TEAM
         </p>
       </div>
 
@@ -162,7 +162,7 @@ export default function TeamTab({ session, userRole }) {
                   </p>
                 </div>
 
-                {!isSelf && (
+                {!isSelf && member.role !== 'dev' && (
                   <div className="flex items-center gap-2">
                     {updatingId === member.id && (
                       <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />

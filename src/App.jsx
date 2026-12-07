@@ -196,7 +196,7 @@ export default function App() {
       icon: Trophy,
       badge: null
     },
-    ...(userRole === 'dev'
+    ...(['dev', 'capitao', 'co_capitao'].includes(userRole)
       ? [
           {
             id: 'team',
@@ -439,7 +439,7 @@ export default function App() {
             {activeTab === 'ranking' && (
               <RankingTab session={session} userRole={userRole} />
             )}
-            {activeTab === 'team' && userRole === 'dev' && (
+            {activeTab === 'team' && ['dev', 'capitao', 'co_capitao'].includes(userRole) && (
               <TeamTab session={session} userRole={userRole} />
             )}
           </div>
