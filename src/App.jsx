@@ -418,96 +418,14 @@ export default function App() {
 
         {/* Conteudo Central */}
         <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-7 pt-6 pb-12 space-y-6">
-          {/* Cabecalho de Boas-Vindas estilo Dashdark X */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-                  Bem-vindo de volta, {firstName}
-                </h2>
-                <Sparkles className="w-5 h-5 text-[#CB3CFF] shrink-0" />
-              </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                {currentTabInfo.subtitle}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              {activeTab !== 'ranking' ? (
-                <button
-                  onClick={() => setActiveTab('ranking')}
-                  className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#CB3CFF] to-[#7F25FB] hover:opacity-95 text-white shadow-lg shadow-[#CB3CFF]/25 transition cursor-pointer"
-                >
-                  <Flame className="w-4 h-4" />
-                  Abrir Bolao Altimetria
-                </button>
-              ) : (
-                <button
-                  onClick={() => setActiveTab('rides')}
-                  className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl bg-[#0B1739] hover:bg-slate-800 text-slate-200 border border-slate-800 transition cursor-pointer"
-                >
-                  <Bike className="w-4 h-4 text-[#00C2FF]" />
-                  Ver Pedais do Pelotao
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Cards de Acesso Rapido no Topo (estilo KPI cards) */}
-          <div className="grid grid-cols-3 gap-3">
-            <button
-              onClick={() => setActiveTab('rides')}
-              className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
-                activeTab === 'rides'
-                  ? 'bg-[#0B1739] border-[#CB3CFF]/60 shadow-lg shadow-[#CB3CFF]/10'
-                  : 'bg-[#0B1739]/70 border-slate-800/80 hover:border-slate-700'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-slate-400">Pelotao</span>
-                <Bike className="w-4 h-4 text-[#00C2FF]" />
-              </div>
-              <p className="text-sm sm:text-base font-extrabold text-white mt-1.5">Pedais</p>
-              <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
-                Agenda ativa
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('ranking')}
-              className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
-                activeTab === 'ranking'
-                  ? 'bg-[#0B1739] border-[#CB3CFF]/60 shadow-lg shadow-[#CB3CFF]/10'
-                  : 'bg-[#0B1739]/70 border-slate-800/80 hover:border-slate-700'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-slate-400">Desafio</span>
-                <Mountain className="w-4 h-4 text-[#CB3CFF]" />
-              </div>
-              <p className="text-sm sm:text-base font-extrabold text-white mt-1.5">Bolao</p>
-              <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#CB3CFF]/15 text-[#E28BFF]">
-                0,2 pt / metro
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('events')}
-              className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
-                activeTab === 'events'
-                  ? 'bg-[#0B1739] border-[#CB3CFF]/60 shadow-lg shadow-[#CB3CFF]/10'
-                  : 'bg-[#0B1739]/70 border-slate-800/80 hover:border-slate-700'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-slate-400">Metas</span>
-                <Trophy className="w-4 h-4 text-amber-400" />
-              </div>
-              <p className="text-sm sm:text-base font-extrabold text-white mt-1.5">Provas</p>
-              <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#00C2FF]/15 text-[#5CE1FF]">
-                Calendario
-              </span>
-            </button>
+          {/* Cabecalho exclusivo da pagina ativa */}
+          <div className="border-b border-slate-800/80 pb-4">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+              {currentTabInfo.label}
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {currentTabInfo.subtitle}
+            </p>
           </div>
 
           {/* Conteudo da Guia Selecionada */}
