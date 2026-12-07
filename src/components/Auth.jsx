@@ -74,7 +74,7 @@ export default function Auth() {
       <div className="relative z-10 max-w-md w-full mx-auto bg-[#0B1739]/90 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 shadow-2xl">
         <div className="flex flex-col items-center text-center mb-6">
           {!imgError ? (
-            <div className="w-48 h-24 mb-3 flex items-center justify-center">
+            <div className="w-64 h-32 mb-2 flex items-center justify-center">
               <img
                 src="/logo-oiticica.png"
                 alt="OITICICA TEAM"
@@ -87,9 +87,6 @@ export default function Auth() {
               <Bike className="w-8 h-8 text-amber-400" />
             </div>
           )}
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            OITICICA TEAM
-          </h1>
           <p className="text-sm text-slate-400 mt-1">
             {mode === 'signup' && 'Crie sua conta de ciclista para confirmar presenca nos pedais'}
             {mode === 'login' && 'Entre para ver a agenda de pedais e provas da equipe'}
