@@ -330,17 +330,7 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                {item.badge && (
-                  <span
-                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
-                      isActive
-                        ? 'bg-[#CB3CFF]/20 text-[#E28BFF]'
-                        : 'bg-slate-800/80 text-slate-400'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
+                
                 <ChevronRight
                   className={`w-3.5 h-3.5 transition-transform ${
                     isActive ? 'text-[#CB3CFF] translate-x-0.5' : 'text-slate-600'
