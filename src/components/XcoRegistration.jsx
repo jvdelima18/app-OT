@@ -250,24 +250,24 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
         </div>
 
         {submittedData ? (
-          <div className="bg-[#10240d] border-2 border-[#65D01E] rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl">
+          <div className="bg-[#edf7e6] text-stone-950 border-[3px] border-[#65D01E] rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl">
             <div className="w-16 h-16 rounded-2xl bg-[#65D01E]/20 border-2 border-[#65D01E] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-9 h-9 text-[#8CE635]" />
             </div>
 
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-white">
+              <h2 className="text-xl sm:text-2xl font-black italic uppercase text-[#12280f]">
                 Inscri{'\u00e7\u00e3'}o Confirmada no Sistema!
               </h2>
-              <p className="text-xs sm:text-sm text-stone-300 mt-1 max-w-md mx-auto">
-                Os dados de <strong className="text-white">{submittedData.nome_completo}</strong> na categoria <strong className="text-[#8CE635]">{submittedData.categoria}</strong> foram salvos.
+              <p className="text-xs sm:text-sm font-semibold text-stone-800 mt-1 max-w-md mx-auto">
+                Os dados de <strong className="text-[#12280f]">{submittedData.nome_completo}</strong> na categoria <strong className="text-[#173612] underline">{submittedData.categoria}</strong> foram salvos.
               </p>
             </div>
 
-            <div className="bg-[#0b1809] border border-[#65D01E]/40 rounded-2xl p-4 max-w-md mx-auto text-left text-xs space-y-1.5">
-              <p><strong className="text-[#8CE635]">Etapa:</strong> {submittedData.etapa}</p>
-              <p><strong className="text-[#8CE635]">Cidade / Equipe:</strong> {submittedData.cidade} - {submittedData.equipe}</p>
-              <p><strong className="text-[#8CE635]">Valor da Inscri{'\u00e7\u00e3'}o:</strong> <span className="text-white font-black">R$ 70,00</span></p>
+            <div className="bg-white border-2 border-[#65D01E] rounded-2xl p-4 max-w-md mx-auto text-left text-xs text-stone-900 space-y-1.5">
+              <p><strong className="text-[#12280f]">Etapa:</strong> {submittedData.etapa}</p>
+              <p><strong className="text-[#12280f]">Cidade / Equipe:</strong> {submittedData.cidade} - {submittedData.equipe}</p>
+              <p><strong className="text-[#12280f]">Valor da Inscri{'\u00e7\u00e3'}o:</strong> <span className="text-[#12280f] font-black">R$ 70,00</span></p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -283,20 +283,21 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
           </div>
         ) : (
 
-          <form onSubmit={handleSubmit} className="bg-[#10240d]/95 border-2 border-[#65D01E]/50 rounded-3xl p-5 sm:p-7 space-y-5 shadow-2xl">
-            <div className="border-b border-[#65D01E]/30 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <form onSubmit={handleSubmit} className="bg-[#edf7e6] text-stone-950 border-[3px] border-[#65D01E] rounded-3xl overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
+            <div className="bg-[#12280f] border-b-[3px] border-[#65D01E] px-5 sm:px-7 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg sm:text-xl font-black text-white uppercase tracking-tight">
-                  Ficha de Inscri{'\u00e7\u00e3'}o Oficial
+                <h2 className="text-xl sm:text-2xl font-black italic text-white uppercase tracking-wide">
+                  FICHA DE INSCRI{'\u00c7\u00c3'}O OFICIAL
                 </h2>
-                <p className="text-xs text-stone-300 mt-0.5">
+                <p className="text-xs font-bold text-[#95E842] mt-0.5">
                   Acesso livre sem login - Preencha os dados do atleta abaixo
                 </p>
               </div>
-              <span className="inline-block self-start sm:self-auto bg-[#65D01E] text-stone-950 font-black text-xs px-3 py-1 rounded-lg">
-                Taxa: R$ 70,00
+              <span className="inline-block self-start sm:self-auto bg-[#65D01E] text-stone-950 font-black italic text-sm px-3.5 py-1.5 rounded-xl shadow">
+                TAXA: R$ 70,00
               </span>
             </div>
+            <div className="p-5 sm:p-7 space-y-5">
 
             {errorMsg && (
               <div className="p-3 rounded-xl text-xs border bg-red-500/15 border-red-500/40 text-red-200 flex items-center gap-2">
@@ -307,52 +308,52 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-stone-200 mb-1">Nome Completo do Ciclista *</label>
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">Nome Completo do Ciclista *</label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
-                  <input type="text" required value={nomeCompleto} onChange={(e) => setNomeCompleto(e.target.value)} placeholder="Digite seu nome completo" className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]" />
+                  <User className="w-4 h-4 text-[#12280f] absolute left-3.5 top-3" />
+                  <input type="text" required value={nomeCompleto} onChange={(e) => setNomeCompleto(e.target.value)} placeholder="Digite seu nome completo" className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold pl-10 pr-4 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E]" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-200 mb-1">WhatsApp / Telefone *</label>
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">WhatsApp / Telefone *</label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
-                  <input type="tel" required value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(84) 99999-9999" className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]" />
+                  <Phone className="w-4 h-4 text-[#12280f] absolute left-3.5 top-3" />
+                  <input type="tel" required value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(84) 99999-9999" className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold pl-10 pr-4 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E]" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-200 mb-1">CPF (Opcional)</label>
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">CPF (Opcional)</label>
                 <div className="relative">
-                  <FileText className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
-                  <input type="text" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]" />
+                  <FileText className="w-4 h-4 text-[#12280f] absolute left-3.5 top-3" />
+                  <input type="text" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold pl-10 pr-4 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E]" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-200 mb-1">Data de Nascimento</label>
-                <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]" />
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">Data de Nascimento</label>
+                <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold px-3.5 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E]" />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-200 mb-1">Cidade / UF *</label>
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">Cidade / UF *</label>
                 <div className="relative">
-                  <input type="text" required value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Ex: Jos\u00e9 da Penha - RN" className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]" />
+                  <input type="text" required value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Ex: Jos\u00e9 da Penha - RN" className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold pl-10 pr-4 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E]" />
                 </div>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-stone-200 mb-1">Equipe / Assessoria (Opcional)</label>
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">Equipe / Assessoria (Opcional)</label>
                 <div className="relative">
-                  <Users className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
-                  <input type="text" value={equipe} onChange={(e) => setEquipe(e.target.value)} placeholder="Ex: OITICICA TEAM (deixe em branco se for avulso)" className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]" />
+                  <Users className="w-4 h-4 text-[#12280f] absolute left-3.5 top-3" />
+                  <input type="text" value={equipe} onChange={(e) => setEquipe(e.target.value)} placeholder="Ex: OITICICA TEAM (deixe em branco se for avulso)" className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold pl-10 pr-4 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E]" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-200 mb-1">Categoria Oficial *</label>
-                <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635] cursor-pointer">
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">Categoria Oficial *</label>
+                <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold px-3.5 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E] cursor-pointer">
                   {CATEGORIES.map((cat) => (
                     <option key={cat.id} value={cat.id}>{cat.id}</option>
                   ))}
@@ -360,8 +361,8 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-200 mb-1">Etapa *</label>
-                <select value={etapa} onChange={(e) => setEtapa(e.target.value)} className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635] cursor-pointer">
+                <label className="block text-xs font-black uppercase tracking-wide text-[#12280f] mb-1">Etapa *</label>
+                <select value={etapa} onChange={(e) => setEtapa(e.target.value)} className="w-full bg-white border-2 border-[#12280f]/30 rounded-xl font-bold px-3.5 py-2.5 text-sm text-stone-950 placeholder:text-stone-400 focus:outline-none focus:border-[#65D01E] cursor-pointer">
                   {STAGES.map((st) => (
                     <option key={st} value={st}>{st}</option>
                   ))}
@@ -379,6 +380,7 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
                 'Confirmar Inscri\u00e7\u00e3o - R$ 70,00'
               )}
             </button>
+            </div>
           </form>
         )}
       </div>
