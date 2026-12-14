@@ -5,6 +5,7 @@ import RidesTab from './components/RidesTab'
 import EventsTab from './components/EventsTab'
 import TeamTab from './components/TeamTab'
 import RankingTab from './components/RankingTab'
+import XcoRegistration from './components/XcoRegistration'
 import {
   Bike,
   Trophy,
@@ -20,10 +21,28 @@ import {
   Search,
   ChevronRight,
   Sparkles,
-  Flame
+  Flame,
+  ClipboardList
 } from 'lucide-react'
 
 export default function App() {
+  const [isPublicXcoRoute, setIsPublicXcoRoute] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    return params.get('inscricao') === 'xco' || window.location.pathname.toLowerCase().includes('inscricao')
+  })
+
+  if (isPublicXcoRoute) {
+    return (
+      <XcoRegistration
+        isStandalonePublic={true}
+        onBackToApp={() => {
+          window.history.replaceState({}, '', '/')
+          setIsPublicXcoRoute(false)
+        }}
+      />
+    )
+  }
+
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -194,6 +213,13 @@ export default function App() {
       label: 'Provas Alvo',
       subtitle: 'Calendario de competicoes e desafios',
       icon: Trophy,
+      badge: null
+    },
+    {
+      id: 'xco',
+      label: 'Inscricoes XCO',
+      subtitle: 'Circuito Oiticica de XCO (Link publico disponivel)',
+      icon: ClipboardList,
       badge: null
     },
     ...(['dev', 'capitao', 'co_capitao'].includes(userRole)
@@ -438,6 +464,9 @@ export default function App() {
             )}
             {activeTab === 'ranking' && (
               <RankingTab session={session} userRole={userRole} />
+            )}
+            {activeTab === 'xco' && (
+              <XcoRegistration isStandalonePublic={false} />
             )}
             {activeTab === 'team' && ['dev', 'capitao', 'co_capitao'].includes(userRole) && (
               <TeamTab session={session} userRole={userRole} />
