@@ -11,51 +11,71 @@ import {
   Phone,
   Map,
   Users,
-  Award,
   Bike,
   Share2,
   ArrowLeft,
-  Sparkles,
   FileText
 } from 'lucide-react'
 
 const CATEGORIES = [
-  {
-    id: 'PRO - Open A (18 a 35 anos)',
-    group: 'PRO',
-    title: 'Open A (18 a 35 anos)',
-    prizes: '1º Uma bike • 2º R$ 400,00 • 3º R$ 200,00 • 4º e 5º Troféu'
-  },
-  {
-    id: 'PRO - Open B (35 acima)',
-    group: 'PRO',
-    title: 'Open B (35 acima)',
-    prizes: '1º Uma bike • 2º R$ 400,00 • 3º R$ 200,00 • 4º e 5º Troféu'
-  },
-  {
-    id: 'SPORT - Nelore (acima de 100kg)',
-    group: 'SPORT',
-    title: 'Nelore (acima de 100kg)',
-    prizes: '1º R$ 150,00 • 2º R$ 100,00 • 3º R$ 50,00 • 4º e 5º Troféu'
-  },
-  {
-    id: 'SPORT - Master C',
-    group: 'SPORT',
-    title: 'Master C',
-    prizes: '1º R$ 150,00 • 2º R$ 100,00 • 3º R$ 50,00 • 4º e 5º Troféu'
-  },
-  {
-    id: 'SPORT - Iniciante',
-    group: 'SPORT',
-    title: 'Iniciante',
-    prizes: 'Troféu do 1º ao 5º colocado'
-  }
+  { id: 'PRO - Open A (18 a 35 anos)', label: 'Open A (18 a 35 anos)', group: 'PRO' },
+  { id: 'PRO - Open B (35 acima)', label: 'Open B (35 acima)', group: 'PRO' },
+  { id: 'SPORT - Nelore (acima de 100kg)', label: 'Nelore (acima de 100kg)', group: 'SPORT' },
+  { id: 'SPORT - Master C', label: 'Master C', group: 'SPORT' },
+  { id: 'SPORT - Iniciante', label: 'Iniciante', group: 'SPORT' }
 ]
 
 const STAGES = [
   'Ambas as Etapas (17/01 e 21/02)',
   '1ª Etapa — Fazenda Mariana (17/01)',
   '2ª Etapa — Serrote do Jatobá (21/02)'
+]
+
+const GENERAL_PRIZES = [
+  {
+    category: 'Open A',
+    places: [
+      '1º - Uma bike',
+      '2º - R$ 400,00',
+      '3º - R$ 200,00',
+      '4º - Troféu',
+      '5º - Troféu'
+    ]
+  },
+  {
+    category: 'Open B',
+    places: [
+      '1º - Uma bike',
+      '2º - R$ 400,00',
+      '3º - R$ 200,00',
+      '4º - Troféu',
+      '5º - Troféu'
+    ]
+  },
+  {
+    category: 'Nelore',
+    places: [
+      '1º - R$ 150,00',
+      '2º - R$ 100,00',
+      '3º - R$ 50,00',
+      '4º - Troféu',
+      '5º - Troféu'
+    ]
+  },
+  {
+    category: 'Master C',
+    places: [
+      '1º - R$ 150,00',
+      '2º - R$ 100,00',
+      '3º - R$ 50,00',
+      '4º - Troféu',
+      '5º - Troféu'
+    ]
+  },
+  {
+    category: 'Iniciante',
+    special: 'Troféu do 1º ao 5º'
+  }
 ]
 
 export default function XcoRegistration({ onBackToApp, isStandalonePublic = false }) {
@@ -135,167 +155,251 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
   }
 
   return (
-    <div className={isStandalonePublic ? 'min-h-screen bg-[#081028] text-slate-100 py-6 px-4' : 'space-y-6'}>
-      <div className={isStandalonePublic ? 'max-w-3xl mx-auto space-y-6' : 'space-y-6'}>
-        {/* Barra Superior quando acessado pelo link publico */}
-        {isStandalonePublic && (
-          <div className="flex items-center justify-between bg-[#0B1739]/90 border border-slate-800/80 rounded-2xl px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              {!logoError ? (
-                <img
-                  src="/logo-ot.png"
-                  alt="OITICICA TEAM"
-                  onError={() => setLogoError(true)}
-                  className="w-10 h-10 object-contain"
-                />
-              ) : (
-                <Bike className="w-6 h-6 text-emerald-400" />
-              )}
-              <div>
-                <p className="text-xs font-extrabold text-white tracking-wide">OITICICA TEAM</p>
-                <p className="text-[11px] text-emerald-400 font-medium">Inscrições Oficiais Abertas</p>
-              </div>
-            </div>
+    <div
+      className={
+        isStandalonePublic
+          ? 'min-h-screen bg-[#0c1a0a] text-stone-100 py-5 px-3 sm:px-5 relative overflow-hidden'
+          : 'space-y-6'
+      }
+    >
+      {/* Textura de fundo inspirada na mata/trilha do cartaz */}
+      {isStandalonePublic && (
+        <>
+          <div
+            className="fixed inset-0 bg-cover bg-center opacity-20 blur-[2px] pointer-events-none"
+            style={{ backgroundImage: "url('/bg-login.png')" }}
+          />
+          <div className="fixed inset-0 bg-gradient-to-b from-[#0b1909]/85 via-[#11260e]/90 to-[#091207]/95 pointer-events-none" />
+        </>
+      )}
 
-            <div className="flex items-center gap-2">
+      <div className={isStandalonePublic ? 'relative z-10 max-w-3xl mx-auto space-y-5' : 'space-y-5'}>
+        {/* Barra Superior de Acoes */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#10240d]/90 border border-[#65D01E]/35 rounded-2xl px-4 py-2.5 shadow-lg">
+          <div className="flex items-center gap-2">
+            <span className="bg-white text-stone-950 font-black text-xs px-2.5 py-1 rounded-md tracking-tight">
+              @oiticicateam
+            </span>
+            <span className="text-xs font-bold text-[#95E842] hidden sm:inline">
+              Inscrições Oficiais Abertas
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-[#65D01E] hover:bg-[#76e22b] text-stone-950 transition cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              Copiar Link Público
+            </button>
+
+            {isStandalonePublic && onBackToApp && (
               <button
                 type="button"
-                onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-[#081028] hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer"
+                onClick={onBackToApp}
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#183314] hover:bg-[#21441b] text-stone-200 border border-[#65D01E]/30 transition cursor-pointer"
               >
-                <Share2 className="w-3.5 h-3.5 text-emerald-400" />
-                Compartilhar Link
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Área do Atleta
               </button>
-              {onBackToApp && (
-                <button
-                  type="button"
-                  onClick={onBackToApp}
-                  className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  Área do Atleta
-                </button>
-              )}
-            </div>
+            )}
           </div>
-        )}
+        </div>
 
-        {/* Banner Hero do Evento */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B1739] via-[#0d2238] to-[#081028] border border-emerald-500/30 p-6 sm:p-8 shadow-2xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
-                <Sparkles className="w-3.5 h-3.5" />
-                @oiticicateam • Inscrições Abertas
+        {/* CARTAZ DIGITAL OFICIAL — CIRCUITO OITICICA DE XCO */}
+        <div className="relative overflow-hidden rounded-3xl border-2 border-[#65D01E]/50 bg-gradient-to-b from-[#173612] via-[#10240d] to-[#0b1809] shadow-2xl">
+          {/* Topo com Logo Verde + Titulo Estilo Cartaz */}
+          <div className="p-5 sm:p-7 pb-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                {!logoError ? (
+                  <img
+                    src="/logo-ot.png"
+                    alt="OITICICA"
+                    onError={() => setLogoError(true)}
+                    className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(101,208,30,0.45)]"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-2xl bg-[#65D01E] flex items-center justify-center shrink-0">
+                    <Bike className="w-9 h-9 text-stone-950" />
+                  </div>
+                )}
+
+                <div className="text-center sm:text-left">
+                  <div className="flex items-center justify-center sm:justify-start gap-2">
+                    <span className="h-[2px] w-6 bg-[#65D01E]" />
+                    <span className="text-xs sm:text-sm font-black tracking-[0.22em] text-white uppercase">
+                      CIRCUITO
+                    </span>
+                    <span className="h-[2px] w-6 bg-[#65D01E]" />
+                  </div>
+                  <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-none mt-0.5">
+                    OITICICA
+                  </h1>
+                  <p className="text-2xl sm:text-4xl font-black italic text-[#8CE635] tracking-wide leading-none mt-1 drop-shadow">
+                    DE XCO
+                  </p>
+                </div>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-                CIRCUITO <span className="text-emerald-400">OITICICA</span> DE XCO
-              </h1>
-
-              <p className="text-xs sm:text-sm text-slate-300">
-                Oiticica XCO — Superando limites! Garanta sua vaga nas etapas oficiais de Cross Country Olímpico.
-              </p>
-
-              <div className="flex flex-wrap gap-2.5 pt-1">
-                <div className="inline-flex items-center gap-1.5 bg-[#081028]/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                  <Calendar className="w-4 h-4 text-emerald-400" />
-                  <span><strong className="text-white">1ª Etapa:</strong> 17/01</span>
+              {/* Bloco Etapas igual ao cartaz */}
+              <div className="w-full sm:w-auto bg-[#e9f5df] text-stone-950 rounded-2xl p-3.5 border-2 border-[#65D01E] shadow-lg">
+                <div className="inline-flex items-center gap-1.5 bg-[#12280f] text-[#8CE635] text-xs font-black uppercase px-2.5 py-1 rounded-lg">
+                  <MapPin className="w-3.5 h-3.5 text-[#65D01E]" />
+                  ETAPAS:
                 </div>
-                <div className="inline-flex items-center gap-1.5 bg-[#081028]/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                  <Calendar className="w-4 h-4 text-amber-400" />
-                  <span><strong className="text-white">2ª Etapa:</strong> 21/02</span>
-                </div>
-                <div className="inline-flex items-center gap-1.5 bg-[#081028]/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                  <MapPin className="w-4 h-4 text-sky-400" />
-                  <span>Fazenda Mariana & Serrote do Jatobá</span>
-                </div>
+                <p className="text-sm sm:text-base font-extrabold text-stone-900 mt-1.5 leading-snug">
+                  Fazenda Mariana e<br />
+                  Serrote do Jatobá
+                </p>
               </div>
             </div>
 
-            {/* Card Destaque Valor */}
-            <div className="bg-[#081028]/95 border border-amber-500/40 rounded-2xl p-5 text-center shrink-0 min-w-[190px]">
-              <p className="text-[11px] uppercase tracking-wider font-bold text-slate-400">
-                Valor da Inscrição
+            {/* Categorias PRO e SPORT no estilo caixa clara com cabeçalho escuro do cartaz */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-5">
+              <div className="bg-[#edf7e6] text-stone-950 rounded-2xl p-3.5 border-2 border-[#65D01E]/80 shadow">
+                <span className="inline-block bg-[#12280f] text-white text-xs font-black uppercase tracking-wider px-3 py-1 rounded-lg">
+                  CATEGORIAS PRO
+                </span>
+                <ul className="mt-2 space-y-1 text-sm font-extrabold text-stone-900">
+                  <li>• Open A (18 a 35 anos)</li>
+                  <li>• Open B (35 acima)</li>
+                </ul>
+              </div>
+
+              <div className="bg-[#edf7e6] text-stone-950 rounded-2xl p-3.5 border-2 border-[#65D01E]/80 shadow">
+                <span className="inline-block bg-[#12280f] text-white text-xs font-black uppercase tracking-wider px-3 py-1 rounded-lg">
+                  CATEGORIAS SPORT
+                </span>
+                <ul className="mt-2 space-y-1 text-sm font-extrabold text-stone-900">
+                  <li>• Nelore (acima de 100kg)</li>
+                  <li>• Master C</li>
+                  <li>• Iniciante</li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Faixa Premiacao por Etapa */}
+            <div className="mt-4 bg-[#12280f] border-2 border-[#65D01E] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-center gap-2 text-center shadow">
+              <Trophy className="w-5 h-5 text-[#8CE635] shrink-0" />
+              <span className="text-xs sm:text-sm font-black uppercase tracking-wide text-[#8CE635]">
+                PREMIAÇÃO POR ETAPA:
+              </span>
+              <span className="text-sm sm:text-base font-black text-white">
+                Troféu do 1º ao 5º
+              </span>
+            </div>
+
+            {/* Premiacao Geral em 5 colunas (identica ao cartaz) */}
+            <div className="mt-5">
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <Trophy className="w-6 h-6 text-[#8CE635]" />
+                <h2 className="text-lg sm:text-2xl font-black italic uppercase tracking-wide text-white">
+                  PREMIAÇÃO GERAL:
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {GENERAL_PRIZES.map((col) => (
+                  <div
+                    key={col.category}
+                    className="bg-[#edf7e6] text-stone-950 rounded-xl overflow-hidden border-2 border-[#65D01E] flex flex-col shadow"
+                  >
+                    <div className="bg-[#12280f] text-white text-center font-black text-xs py-1.5 px-1">
+                      {col.category}
+                    </div>
+                    {col.special ? (
+                      <div className="flex-1 flex items-center justify-center p-2.5 text-center text-xs font-black text-stone-900">
+                        {col.special}
+                      </div>
+                    ) : (
+                      <ul className="p-2 space-y-1 text-[11px] font-extrabold text-stone-900 leading-tight">
+                        {col.places.map((p) => (
+                          <li key={p}>{p}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Rodape do Cartaz: Datas 17/01, 21/02 e Valor R$ 70,00 */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+              <div className="bg-[#edf7e6] text-stone-950 rounded-2xl overflow-hidden border-2 border-[#65D01E] text-center shadow">
+                <div className="bg-[#12280f] text-[#8CE635] text-[11px] font-black uppercase py-1 px-2 flex items-center justify-center gap-1">
+                  <Calendar className="w-3.5 h-3.5" />
+                  PRIMEIRA ETAPA:
+                </div>
+                <p className="text-2xl sm:text-3xl font-black italic text-stone-950 py-1.5">
+                  17/01
+                </p>
+              </div>
+
+              <div className="bg-[#edf7e6] text-stone-950 rounded-2xl overflow-hidden border-2 border-[#65D01E] text-center shadow">
+                <div className="bg-[#12280f] text-[#8CE635] text-[11px] font-black uppercase py-1 px-2 flex items-center justify-center gap-1">
+                  <Calendar className="w-3.5 h-3.5" />
+                  SEGUNDA ETAPA:
+                </div>
+                <p className="text-2xl sm:text-3xl font-black italic text-stone-950 py-1.5">
+                  21/02
+                </p>
+              </div>
+
+              <div className="bg-[#edf7e6] text-stone-950 rounded-2xl overflow-hidden border-2 border-[#65D01E] text-center shadow">
+                <div className="bg-[#12280f] text-white text-[11px] font-black uppercase py-1 px-2">
+                  VALOR DA INSCRIÇÃO:
+                </div>
+                <p className="text-2xl sm:text-3xl font-black italic text-stone-950 py-1.5">
+                  R$ 70,00
+                </p>
+              </div>
+            </div>
+
+            {/* Faixa Final Slogan + Apoio */}
+            <div className="mt-4 pt-3 border-t border-[#65D01E]/30 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+              <p className="text-base sm:text-lg font-black italic text-[#8CE635]">
+                Oiticica XCO — Superando limites!
               </p>
-              <p className="text-3xl font-black text-amber-400 mt-1">
-                R$ 70,00
-              </p>
-              <p className="text-[11px] text-emerald-300 font-medium mt-1">
-                Troféu 1º ao 5º por etapa
-              </p>
-              <p className="text-[10px] text-slate-400 mt-2 border-t border-slate-800 pt-2">
-                Apoio: <strong className="text-white">Evaldo Center Bike</strong>
-              </p>
+              <div className="inline-flex items-center gap-2 bg-[#12280f] border border-[#65D01E]/40 rounded-xl px-3 py-1.5">
+                <span className="text-[10px] font-bold uppercase text-stone-300">Apoio:</span>
+                <span className="text-xs font-black tracking-wide text-[#8CE635]">
+                  EVALDO CENTER BIKE
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Quadro de Categorias e Premiacao Geral */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-5 space-y-3">
-            <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-emerald-400" />
-              Categorias PRO & Premiação Geral
-            </h2>
-            <div className="space-y-2.5 text-xs">
-              <div className="bg-[#081028] border border-slate-800 rounded-xl p-3">
-                <p className="font-bold text-emerald-300">Open A (18 a 35 anos) & Open B (35 acima)</p>
-                <p className="text-slate-300 mt-1">
-                  🥇 <strong className="text-white">1º Lugar:</strong> Uma Bike • 🥈 <strong className="text-white">2º:</strong> R$ 400,00 • 🥉 <strong className="text-white">3º:</strong> R$ 200,00 • 4º e 5º: Troféu
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[#0B1739] border border-slate-800/80 rounded-2xl p-5 space-y-3">
-            <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              Categorias SPORT & Premiação Geral
-            </h2>
-            <div className="space-y-2 text-xs">
-              <div className="bg-[#081028] border border-slate-800 rounded-xl p-3">
-                <p className="font-bold text-amber-300">Nelore (acima de 100kg) & Master C</p>
-                <p className="text-slate-300 mt-1">
-                  🥇 <strong className="text-white">1º:</strong> R$ 150,00 • 🥈 <strong className="text-white">2º:</strong> R$ 100,00 • 🥉 <strong className="text-white">3º:</strong> R$ 50,00 • 4º e 5º: Troféu
-                </p>
-              </div>
-              <div className="bg-[#081028] border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
-                <span className="font-bold text-sky-300">Iniciante</span>
-                <span className="text-slate-300">Troféu do 1º ao 5º colocado</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Formulario ou Tela de Confirmacao */}
+        {/* FORMULARIO DE INSCRICAO (SEM LOGIN) */}
         {submittedData ? (
-          <div className="bg-[#0B1739] border border-emerald-500/40 rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-xl">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-9 h-9 text-emerald-400" />
+          <div className="bg-[#10240d] border-2 border-[#65D01E] rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl">
+            <div className="w-16 h-16 rounded-2xl bg-[#65D01E]/20 border-2 border-[#65D01E] flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-9 h-9 text-[#8CE635]" />
             </div>
 
             <div>
-              <h2 className="text-xl font-extrabold text-white">
-                Pré-inscrição Registrada com Sucesso!
+              <h2 className="text-xl sm:text-2xl font-black text-white">
+                Inscrição Confirmada no Sistema!
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-md mx-auto">
-                Os dados de <strong className="text-white">{submittedData.nome_completo}</strong> na categoria <strong className="text-emerald-300">{submittedData.categoria}</strong> já estão no sistema da OITICICA TEAM.
+              <p className="text-xs sm:text-sm text-stone-300 mt-1 max-w-md mx-auto">
+                Os dados de <strong className="text-white">{submittedData.nome_completo}</strong> na categoria <strong className="text-[#8CE635]">{submittedData.categoria}</strong> foram salvos.
               </p>
             </div>
 
-            <div className="bg-[#081028] border border-slate-800 rounded-2xl p-4 max-w-md mx-auto text-left text-xs space-y-1.5">
-              <p className="text-slate-400">Resumo da inscrição:</p>
-              <p><strong className="text-white">Etapa:</strong> {submittedData.etapa}</p>
-              <p><strong className="text-white">Cidade / Equipe:</strong> {submittedData.cidade} • {submittedData.equipe}</p>
-              <p><strong className="text-white">Taxa de Inscrição:</strong> <span className="text-amber-400 font-bold">R$ 70,00</span></p>
+            <div className="bg-[#0b1809] border border-[#65D01E]/40 rounded-2xl p-4 max-w-md mx-auto text-left text-xs space-y-1.5">
+              <p><strong className="text-[#8CE635]">Etapa:</strong> {submittedData.etapa}</p>
+              <p><strong className="text-[#8CE635]">Cidade / Equipe:</strong> {submittedData.cidade} • {submittedData.equipe}</p>
+              <p><strong className="text-[#8CE635]">Valor da Inscrição:</strong> <span className="text-white font-black">R$ 70,00</span></p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={handleSendWhatsAppProof}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-6 py-3.5 rounded-xl transition cursor-pointer shadow-lg shadow-emerald-500/20"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#65D01E] hover:bg-[#77e42d] text-stone-950 font-black text-xs sm:text-sm px-6 py-3.5 rounded-xl transition cursor-pointer shadow-lg shadow-[#65D01E]/25"
               >
                 <Share2 className="w-4 h-4" />
                 Enviar Comprovante no WhatsApp
@@ -310,7 +414,7 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
                   setDataNascimento('')
                   setTelefone('')
                 }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#081028] hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-xs px-5 py-3.5 rounded-xl transition cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#163112] hover:bg-[#1f4219] text-stone-200 border border-[#65D01E]/40 font-bold text-xs px-5 py-3.5 rounded-xl transition cursor-pointer"
               >
                 Fazer outra inscrição
               </button>
@@ -319,19 +423,24 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="bg-[#0B1739] border border-slate-800/80 rounded-3xl p-6 sm:p-7 space-y-5 shadow-xl"
+            className="bg-[#10240d]/95 border-2 border-[#65D01E]/50 rounded-3xl p-5 sm:p-7 space-y-5 shadow-2xl"
           >
-            <div className="border-b border-slate-800 pb-3">
-              <h2 className="text-base sm:text-lg font-extrabold text-white">
-                Ficha de Inscrição do Atleta
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Não precisa criar conta nem fazer login. Preencha seus dados abaixo para garantir sua vaga.
-              </p>
+            <div className="border-b border-[#65D01E]/30 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg sm:text-xl font-black text-white uppercase tracking-tight">
+                  Ficha de Inscrição Oficial
+                </h2>
+                <p className="text-xs text-stone-300 mt-0.5">
+                  Acesso livre sem login • Preencha os dados do atleta abaixo
+                </p>
+              </div>
+              <span className="inline-block self-start sm:self-auto bg-[#65D01E] text-stone-950 font-black text-xs px-3 py-1 rounded-lg">
+                Taxa: R$ 70,00
+              </span>
             </div>
 
             {errorMsg && (
-              <div className="p-3 rounded-xl text-xs border bg-red-500/10 border-red-500/30 text-red-300 flex items-center gap-2">
+              <div className="p-3 rounded-xl text-xs border bg-red-500/15 border-red-500/40 text-red-200 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -339,69 +448,69 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-stone-200 mb-1">
                   Nome Completo do Ciclista *
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+                  <User className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
                   <input
                     type="text"
                     required
                     value={nomeCompleto}
                     onChange={(e) => setNomeCompleto(e.target.value)}
                     placeholder="Digite seu nome completo"
-                    className="w-full bg-[#081028] border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-stone-200 mb-1">
                   WhatsApp / Telefone *
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+                  <Phone className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
                   <input
                     type="tel"
                     required
                     value={telefone}
                     onChange={(e) => setTelefone(e.target.value)}
                     placeholder="(84) 99999-9999"
-                    className="w-full bg-[#081028] border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  CPF (Opcional / Seguro Atleta)
+                <label className="block text-xs font-bold text-stone-200 mb-1">
+                  CPF (Opcional)
                 </label>
                 <div className="relative">
-                  <FileText className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+                  <FileText className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={cpf}
                     onChange={(e) => setCpf(e.target.value)}
                     placeholder="000.000.000-00"
-                    className="w-full bg-[#081028] border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-stone-200 mb-1">
                   Data de Nascimento
                 </label>
                 <input
                   type="date"
                   value={dataNascimento}
                   onChange={(e) => setDataNascimento(e.target.value)}
-                  className="w-full bg-[#081028] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-stone-200 mb-1">
                   Cidade / UF *
                 </label>
                 <div className="relative">
@@ -411,79 +520,32 @@ export default function XcoRegistration({ onBackToApp, isStandalonePublic = fals
                     value={cidade}
                     onChange={(e) => setCidade(e.target.value)}
                     placeholder="Ex: José da Penha - RN"
-                    className="w-full bg-[#081028] border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]"
                   />
                 </div>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-stone-200 mb-1">
                   Equipe / Assessoria (Opcional)
                 </label>
                 <div className="relative">
-                  <Users className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+                  <Users className="w-4 h-4 text-[#8CE635] absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={equipe}
                     onChange={(e) => setEquipe(e.target.value)}
                     placeholder="Ex: OITICICA TEAM (deixe em branco se for avulso)"
-                    className="w-full bg-[#081028] border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#8CE635]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-stone-200 mb-1">
                   Categoria Oficial *
                 </label>
                 <select
                   value={categoria}
                   onChange={(e) => setCategoria(e.target.value)}
-                  className="w-full bg-[#081028] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                >
-                  {CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.id}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Etapa *
-                </label>
-                <select
-                  value={etapa}
-                  onChange={(e) => setEtapa(e.target.value)}
-                  className="w-full bg-[#081028] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                >
-                  {STAGES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 disabled:opacity-50 text-slate-950 font-extrabold text-sm py-3.5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Registrando Inscrição...
-                </>
-              ) : (
-                'Confirmar Inscrição (R$ 70,00)'
-              )}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
-  )
-}
+                  className="w-full bg-[#0b1809] border border-[#65D01E]/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border
